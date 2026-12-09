@@ -171,6 +171,8 @@ function fieldnote_run_seed( string $origin ): void {
 update_option( 'blogname', 'Fieldnote' );
 update_option( 'blogdescription', 'Members courses for people who make things.' );
 update_option( 'permalink_structure', '/%postname%/' );
+update_option( 'users_can_register', '1' );
+update_option( 'default_role', 'student' );
 flush_rewrite_rules( false );
 
 $ids = array();

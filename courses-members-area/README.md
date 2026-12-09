@@ -49,6 +49,45 @@ Maya is enrolled in Letterpress and Natural dye, and has finished the first lett
 
 The seed is safe to run again. It does not reset passwords or lesson progress. Changing a password in WordPress revokes that user's refresh sessions.
 
+## Create an account and reset a password
+
+Sign-up and password reset use WordPress's own `wp-login.php` pages. The app does not add registration or reset endpoints.
+
+The seed turns on `users_can_register` and sets `default_role` to `student`, the same role Maya has. A new account can read the catalog and enroll. It cannot publish.
+
+On the sign-in screen:
+
+- **Create account** opens `{WordPress}/wp-login.php?action=register&redirect_to={this app}/login?registered=1`
+- **Forgot password?** opens `{WordPress}/wp-login.php?action=lostpassword&redirect_to={this app}/login?checkemail=1`
+
+What `redirect_to` does, checked against WordPress core in this environment:
+
+| Step | Honours `redirect_to` |
+| --- | --- |
+| Registration form, after a successful submit | Yes. `wp_safe_redirect` sends the browser to the frontend login. `localhost` on another port is allowed because the check compares the host, not the port. |
+| Lost-password form, after a successful submit | Yes. Same redirect, to the frontend login with `checkemail=1`. |
+| The set-password link in the email | No. Core builds `wp-login.php?action=rp&key=…&login=…` and does not carry `redirect_to`. |
+| After saving the new password | No. The page stays on `wp-login.php` and shows "Your password has been reset" with a Log in link back to `wp-login.php`, not the app. |
+
+The flow is:
+
+1. Create the account on `wp-login.php`. WordPress stores the user with role `student` and emails a link to set the password. The random password from `register_new_user` is not shown.
+2. Read that email (below). Open the link. It is `wp-login.php?action=rp`.
+3. Choose a password there. `reset_password()` calls `wp_set_password()`.
+4. Sign in on the Fieldnote login screen with the username and the password you just set. That is the JWT login (`POST /wp-json/jwt/v1/token`). The `wp-login.php` session is a separate cookie and is not the access token.
+
+Forgot password is the same email and the same `action=rp` screen, for an account that already has a password.
+
+### Password reset and refresh tokens
+
+JuanMa JWT Auth Pro 1.3.0 revokes that user's refresh sessions on the `wp_set_password` action (`JuanMa_JWT_Sessions::revoke_on_password_change`, filter `juanma_jwt_auth_pro_revoke_sessions_on_password_change`, default true). Core's `reset_password()` calls `wp_set_password()`, and the `wp-login.php` reset form calls `reset_password()`. A refresh cookie from before the reset then gets `401` `invalid_refresh_token`. An access token issued before the reset still works until it expires. That was checked here against plugin 1.3.0: login, reset through `wp-login.php`, refresh with the old cookie returns 401, and `GET /jwt/v1/verify` with the old access token still returns 200.
+
+### Local email
+
+Outgoing mail is copied to `wordpress/mu-plugins/mail-log/` by `fieldnote-dev-mail.php`. That file runs only when `WP_ENVIRONMENT_TYPE` is `local` or `development`. Read the newest `.eml` file after registering or requesting a reset.
+
+Mailpit was not wired up. WordPress has no SMTP setting, so pointing PHPMailer at Mailpit needs PHP either way. Playground's PHP and the PHP inside a wp-env container do not reach a Mailpit process listening on the host's `localhost:1025`. The log directory is already mounted into both, so the messages are on disk with no extra process.
+
 ## WordPress Studio
 
 `npm run demo` uses wp-env. To use [WordPress Studio](https://developer.wordpress.com/studio/) instead, create an HTTP site on localhost (a `*.local` HTTPS site is a different site from `http://localhost:5173`; see the HTTPS notes below).
@@ -61,7 +100,7 @@ studio wp plugin install ./juanma-jwt-auth-pro.zip --activate
 studio wp config set JMJAP_SECRET "replace-me-with-a-long-random-string-of-32-plus-characters"
 ```
 
-Copy `wordpress/fieldnote-courses` into the site's `wp-content/plugins`, activate it, then:
+Copy `wordpress/fieldnote-courses` into the site's `wp-content/plugins` and `wordpress/mu-plugins` into `wp-content/mu-plugins` (the mail log and the Playground seed). Activate Fieldnote Courses, then:
 
 ```bash
 studio wp eval-file wp-content/plugins/fieldnote-courses/bin/seed.php http://localhost:5173
@@ -80,7 +119,8 @@ courses-members-area/
 │   ├── lib/coordinator.ts   in-memory token, single-flight refresh, cross-tab lock
 │   ├── lib/http.ts          ky client, one retry after 401
 │   └── lib/auth-api.ts      /jwt/v1/token, /refresh, /verify, /logout
-├── wordpress/fieldnote-courses/   companion plugin and seed
+├── wordpress/fieldnote-courses/   courses, lessons, enrollment, progress
+├── wordpress/mu-plugins/          local seed and the dev mail log
 ├── .wp-env.json
 └── scripts/demo.mjs
 ```

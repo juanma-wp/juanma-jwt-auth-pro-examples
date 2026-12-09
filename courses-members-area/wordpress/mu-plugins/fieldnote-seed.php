@@ -17,6 +17,12 @@ if ( ! defined( 'ABSPATH' ) ) {
  * bin/seed.php directly. The work is idempotent either way.
  */
 function fieldnote_mu_seed(): void {
+	// Keep registration open for this local demo even when the content seed already ran.
+	update_option( 'users_can_register', '1' );
+	if ( get_role( 'student' ) ) {
+		update_option( 'default_role', 'student' );
+	}
+
 	if ( '1' === get_option( 'fieldnote_demo_seeded' ) ) {
 		return;
 	}

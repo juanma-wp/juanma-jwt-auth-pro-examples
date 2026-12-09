@@ -2,7 +2,17 @@ import { FormEvent, useState } from 'react'
 import { Link, Navigate, useSearchParams } from 'react-router-dom'
 import { safeNext } from '../components/Protected'
 import { useAuth } from '../context/AuthContext'
+import { wpBaseUrl } from '../lib/config'
 import { isApiError } from '../lib/errors'
+
+function wpLoginUrl(action: 'register' | 'lostpassword', next: string): string {
+  const redirectTo = `${window.location.origin}/login?${next}`
+  const params = new URLSearchParams({
+    action,
+    redirect_to: redirectTo,
+  })
+  return `${wpBaseUrl}/wp-login.php?${params.toString()}`
+}
 
 export default function LoginPage() {
   const { user, login } = useAuth()
@@ -12,6 +22,8 @@ export default function LoginPage() {
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
+  const registered = params.get('registered') === '1'
+  const resetRequested = params.get('checkemail') === '1'
 
   if (user) return <Navigate to={next} replace />
 
@@ -44,6 +56,16 @@ export default function LoginPage() {
       </section>
 
       <div className="rounded-3xl border border-line bg-card p-6 shadow-card sm:p-8">
+        {registered && (
+          <p className="mb-4 rounded-2xl border border-line bg-paper px-4 py-3 text-sm text-ink" role="status">
+            Account created. The email contains a link to set your password on WordPress. After that, sign in here.
+          </p>
+        )}
+        {resetRequested && (
+          <p className="mb-4 rounded-2xl border border-line bg-paper px-4 py-3 text-sm text-ink" role="status">
+            If an account matches, WordPress sent a reset link. That link opens wp-login.php to choose a new password. Then sign in here.
+          </p>
+        )}
         <form onSubmit={(event) => void onSubmit(event)} className="space-y-4">
           <label className="field">
             <span>Username</span>
@@ -75,6 +97,14 @@ export default function LoginPage() {
             {pending ? 'Signing in…' : 'Sign in'}
           </button>
         </form>
+        <p className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm">
+          <a className="font-medium text-moss underline-offset-4 hover:underline" href={wpLoginUrl('register', 'registered=1')}>
+            Create account
+          </a>
+          <a className="font-medium text-moss underline-offset-4 hover:underline" href={wpLoginUrl('lostpassword', 'checkemail=1')}>
+            Forgot password?
+          </a>
+        </p>
 
         <aside className="mt-6 rounded-2xl border border-dashed border-line bg-paper px-4 py-3 text-sm text-mute">
           <p className="font-semibold text-ink">Local demo accounts</p>

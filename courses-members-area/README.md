@@ -163,6 +163,8 @@ Local dev is HTTP on `localhost:5173` talking to HTTP on `localhost:8888`. Those
 
 ## WordPress Studio
 
+Launch in WordPress Studio: `studio create --blueprint https://raw.githubusercontent.com/juanma-wp/juanma-jwt-auth-pro-examples/main/courses-members-area/blueprint.json`
+
 Create an HTTP site on localhost. A `*.local` HTTPS site is a different site from `http://localhost:5173`.
 
 ```bash

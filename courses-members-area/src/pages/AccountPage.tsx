@@ -1,11 +1,11 @@
 import { FormEvent, useEffect, useState } from 'react'
-import { errorMessage, getProfile, updateProfile, type Profile } from '../api/courses'
+import { errorMessage, getMe, updateMe, type Me } from '../api/courses'
 import { roleLabel, useAuth } from '../context/AuthContext'
 
 export default function AccountPage() {
   const { user, logout } = useAuth()
-  const [profile, setProfile] = useState<Profile | null>(null)
-  const [displayName, setDisplayName] = useState('')
+  const [profile, setProfile] = useState<Me | null>(null)
+  const [name, setName] = useState('')
   const [description, setDescription] = useState('')
   const [message, setMessage] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -13,11 +13,11 @@ export default function AccountPage() {
 
   useEffect(() => {
     let cancelled = false
-    getProfile()
+    getMe()
       .then((next) => {
         if (cancelled) return
         setProfile(next)
-        setDisplayName(next.display_name)
+        setName(next.name)
         setDescription(next.description)
       })
       .catch((err: unknown) => {
@@ -34,7 +34,7 @@ export default function AccountPage() {
     setMessage(null)
     setError(null)
     try {
-      const next = await updateProfile({ display_name: displayName, description })
+      const next = await updateMe({ name, description })
       setProfile(next)
       setMessage('Saved.')
     } catch (err) {
@@ -47,16 +47,20 @@ export default function AccountPage() {
   return (
     <div className="mx-auto max-w-xl">
       <p className="text-sm font-semibold uppercase tracking-[0.18em] text-moss">Account</p>
-      <h1 className="mt-3 font-serif text-5xl">{profile?.display_name || user?.displayName}</h1>
+      <h1 className="mt-3 font-serif text-5xl">{profile?.name || user?.displayName}</h1>
       <p className="mt-2 text-mute">
         {roleLabel(profile?.roles ?? user?.roles ?? [])}
-        {profile ? ` · ${profile.enrolled_count} enrolled · ${profile.completed_count} lessons complete` : ''}
+        {profile
+          ? ` · ${profile.enrolledCourses.length} enrolled · ${profile.completedLessons.length} ${profile.completedLessons.length === 1 ? 'lesson' : 'lessons'} marked complete`
+          : ''}
       </p>
-
+      <p className="mt-4 text-sm text-mute">
+        Progress is stored on your WordPress user, not in this browser. It is separate from the sign-in token, which stays in memory.
+      </p>
       <form onSubmit={(event) => void onSubmit(event)} className="mt-8 space-y-4 rounded-3xl border border-line bg-card p-6 shadow-card">
         <label className="field">
           <span>Name</span>
-          <input value={displayName} onChange={(event) => setDisplayName(event.target.value)} required />
+          <input value={name} onChange={(event) => setName(event.target.value)} required />
         </label>
         <label className="field">
           <span>Email</span>
@@ -76,13 +80,7 @@ export default function AccountPage() {
           <button type="submit" className="btn-primary" disabled={pending}>
             {pending ? 'Saving…' : 'Save profile'}
           </button>
-          <button
-            type="button"
-            className="btn-ghost"
-            onClick={() => {
-              void logout()
-            }}
-          >
+          <button type="button" className="btn-ghost" onClick={() => void logout()}>
             Sign out
           </button>
         </div>

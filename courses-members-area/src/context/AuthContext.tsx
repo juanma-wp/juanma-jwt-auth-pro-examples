@@ -12,13 +12,14 @@ type AuthState = {
 const AuthContext = createContext<AuthState | null>(null)
 
 export function canManageRoles(roles: string[]): boolean {
-  return roles.includes('administrator') || roles.includes('instructor')
+  return roles.includes('administrator') || roles.includes('teacher')
 }
 
 export function roleLabel(roles: string[]): string {
   if (roles.includes('administrator')) return 'Admin'
-  if (roles.includes('instructor')) return 'Instructor'
-  return 'Student'
+  if (roles.includes('teacher')) return 'Teacher'
+  if (roles.includes('student')) return 'Student'
+  return roles[0] ? roles[0] : 'Student'
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {

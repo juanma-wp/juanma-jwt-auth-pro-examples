@@ -1,119 +1,203 @@
 import { api } from '../lib/api'
 import { ApiError } from '../lib/errors'
 
-export type CourseSummary = {
+export type Course = {
   id: number
   slug: string
   title: string
   summary: string
   level: string
-  lesson_count: number
-  enrolled: boolean
-  completed_count: number
-  progress: number
-}
-
-export type LessonOutline = {
-  id: number
-  title: string
-  duration: string
-  order: number
-  completed: boolean
-}
-
-export type CourseDetail = CourseSummary & {
-  description: string
-  lessons: LessonOutline[]
-  can_read: boolean
-}
-
-export type LessonDetail = {
-  id: number
-  course_id: number
-  course_title: string
-  title: string
-  duration: string
-  order: number
   content: string
-  completed: boolean
-  previous_id: number | null
-  next_id: number | null
 }
 
-export type Profile = {
+export type Lesson = {
   id: number
-  username: string
+  parent: number
+  title: string
+  summary: string
+  duration: string
+  content: string
+  canRead: boolean
+  menuOrder: number
+}
+
+export type Tracking = {
+  enrolled_courses: number[]
+  completed_lessons: number[]
+}
+
+export type Me = {
+  id: number
+  name: string
   email: string
-  display_name: string
   description: string
   roles: string[]
-  can_manage: boolean
-  enrolled_count: number
-  completed_count: number
+  enrolledCourses: number[]
+  completedLessons: number[]
 }
 
-export type StudioAccess = {
-  ok: boolean
-  message: string
+type Rendered = { rendered?: string; raw?: string; protected?: boolean }
+type WpRecord = Record<string, unknown>
+
+function text(value: unknown): string {
+  if (!value || typeof value !== 'object') return ''
+  const rendered = value as Rendered
+  return typeof rendered.rendered === 'string' ? rendered.rendered : ''
 }
 
-function asCourseList(value: unknown): CourseSummary[] {
-  return value as CourseSummary[]
+function plain(html: string): string {
+  return html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()
 }
 
-export function listCourses(): Promise<CourseSummary[]> {
-  return api.get('wp-json/fieldnote/v1/courses').then(asCourseList)
+function ids(value: unknown): number[] {
+  if (!Array.isArray(value)) return []
+  return value.map((item) => Number(item)).filter((item) => Number.isFinite(item) && item > 0)
 }
 
-export function getCourse(id: number): Promise<CourseDetail> {
-  return api.get(`wp-json/fieldnote/v1/courses/${id}`).then((value) => value as CourseDetail)
+function meta(record: WpRecord): WpRecord {
+  return record.meta && typeof record.meta === 'object' ? (record.meta as WpRecord) : {}
 }
 
-export function getLesson(id: number): Promise<LessonDetail> {
-  return api.get(`wp-json/fieldnote/v1/lessons/${id}`).then((value) => value as LessonDetail)
+export function mapCourse(value: unknown): Course {
+  const row = (value ?? {}) as WpRecord
+  const fields = meta(row)
+  return {
+    id: Number(row.id),
+    slug: typeof row.slug === 'string' ? row.slug : '',
+    title: plain(text(row.title)) || 'Course',
+    summary: plain(text(row.excerpt)),
+    level: typeof fields.fieldnote_level === 'string' ? fields.fieldnote_level : '',
+    content: text(row.content),
+  }
 }
 
-export function enroll(id: number): Promise<CourseDetail> {
-  return api.post(`wp-json/fieldnote/v1/courses/${id}/enroll`).then((value) => value as CourseDetail)
+export function mapLesson(value: unknown): Lesson {
+  const row = (value ?? {}) as WpRecord
+  const fields = meta(row)
+  const content = text(row.content)
+  return {
+    id: Number(row.id),
+    parent: Number(row.parent ?? 0),
+    title: plain(text(row.title)) || 'Lesson',
+    summary: plain(text(row.excerpt)),
+    duration: typeof fields.fieldnote_duration === 'string' ? fields.fieldnote_duration : '',
+    content,
+    canRead: row.fieldnote_can_read === true && content.trim() !== '',
+    menuOrder: Number(row.menu_order ?? 0),
+  }
 }
 
-export function completeLesson(id: number): Promise<LessonDetail> {
-  return api.post(`wp-json/fieldnote/v1/lessons/${id}/complete`).then((value) => value as LessonDetail)
+export function mapMe(value: unknown): Me {
+  const row = (value ?? {}) as WpRecord
+  const fields = meta(row)
+  const roles = Array.isArray(row.roles) ? row.roles.filter((role): role is string => typeof role === 'string') : []
+  return {
+    id: Number(row.id),
+    name: typeof row.name === 'string' ? row.name : '',
+    email: typeof row.email === 'string' ? row.email : '',
+    description: typeof row.description === 'string' ? row.description : '',
+    roles,
+    enrolledCourses: ids(fields.fieldnote_enrolled_courses),
+    completedLessons: ids(fields.fieldnote_completed_lessons),
+  }
 }
 
-export function uncompleteLesson(id: number): Promise<LessonDetail> {
-  return api.delete(`wp-json/fieldnote/v1/lessons/${id}/complete`).then((value) => value as LessonDetail)
+export function listCourses(): Promise<Course[]> {
+  return api.get('wp-json/wp/v2/courses?per_page=100&orderby=id&order=asc').then((value) =>
+    (value as unknown[]).map(mapCourse),
+  )
 }
 
-export function getProfile(): Promise<Profile> {
-  return api.get('wp-json/fieldnote/v1/me').then((value) => value as Profile)
+export function getCourse(id: number): Promise<Course> {
+  return api.get(`wp-json/wp/v2/courses/${id}`).then(mapCourse)
 }
 
-export function updateProfile(input: { display_name?: string; description?: string }): Promise<Profile> {
-  return api.patch('wp-json/fieldnote/v1/me', input).then((value) => value as Profile)
+export function listLessons(parent?: number): Promise<Lesson[]> {
+  const query = parent ? `parent=${parent}&` : ''
+  return api
+    .get(`wp-json/wp/v2/lessons?${query}per_page=100&orderby=menu_order&order=asc`)
+    .then((value) => (value as unknown[]).map(mapLesson).sort((a, b) => a.menuOrder - b.menuOrder || a.id - b.id))
 }
 
-export function getStudio(): Promise<StudioAccess> {
-  return api.get('wp-json/fieldnote/v1/studio').then((value) => value as StudioAccess)
+export function getLesson(id: number): Promise<Lesson> {
+  return api.get(`wp-json/wp/v2/lessons/${id}`).then(mapLesson)
+}
+
+export function getMe(): Promise<Me> {
+  return api.get('wp-json/wp/v2/users/me?context=edit').then(mapMe)
+}
+
+export function updateMe(input: { name?: string; description?: string }): Promise<Me> {
+  return api.post('wp-json/wp/v2/users/me', input).then(mapMe)
+}
+
+export function enroll(courseId: number): Promise<Tracking> {
+  return api.post(`wp-json/fieldnote/v1/courses/${courseId}/enroll`).then((value) => value as Tracking)
+}
+
+export function completeLesson(id: number): Promise<Tracking> {
+  return api.post(`wp-json/fieldnote/v1/lessons/${id}/complete`).then((value) => value as Tracking)
+}
+
+export function uncompleteLesson(id: number): Promise<Tracking> {
+  return api.delete(`wp-json/fieldnote/v1/lessons/${id}/complete`).then((value) => value as Tracking)
 }
 
 export function createCourse(input: {
   title: string
   summary: string
   level: string
-  lesson_title: string
-  lesson_content: string
-  lesson_duration: string
-}): Promise<CourseDetail> {
-  return api.post('wp-json/fieldnote/v1/courses', input).then((value) => value as CourseDetail)
+  lessonTitle: string
+  lessonContent: string
+  lessonDuration: string
+}): Promise<Course> {
+  return api
+    .post('wp-json/wp/v2/courses', {
+      title: input.title,
+      excerpt: input.summary,
+      content: input.summary,
+      status: 'publish',
+      meta: { fieldnote_level: input.level },
+    })
+    .then(mapCourse)
+    .then(async (course) => {
+      await api.post('wp-json/wp/v2/lessons', {
+        title: input.lessonTitle,
+        content: input.lessonContent,
+        excerpt: input.lessonContent.slice(0, 140),
+        status: 'publish',
+        parent: course.id,
+        menu_order: 1,
+        meta: { fieldnote_duration: input.lessonDuration || '10 min' },
+      })
+      return course
+    })
 }
 
-export function createLesson(courseId: number, input: { title: string; content: string; duration: string }): Promise<LessonDetail> {
-  return api.post(`wp-json/fieldnote/v1/courses/${courseId}/lessons`, input).then((value) => value as LessonDetail)
+export function createLesson(
+  courseId: number,
+  input: { title: string; content: string; duration: string },
+  order: number,
+): Promise<Lesson> {
+  return api
+    .post('wp-json/wp/v2/lessons', {
+      title: input.title,
+      content: input.content,
+      excerpt: input.content.slice(0, 140),
+      status: 'publish',
+      parent: courseId,
+      menu_order: order,
+      meta: { fieldnote_duration: input.duration || '10 min' },
+    })
+    .then(mapLesson)
 }
 
 export function errorMessage(error: unknown, fallback: string): string {
   if (error instanceof ApiError) return error.message
   if (error instanceof Error && error.message) return error.message
   return fallback
+}
+
+export function errorStatus(error: unknown): number | null {
+  return error instanceof ApiError ? error.status : null
 }

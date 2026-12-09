@@ -8,7 +8,7 @@ Each folder is a small product built against that release. The access token stay
 
 | Folder | Product |
 | --- | --- |
-| [courses-members-area](./courses-members-area/) | Headless members' courses: catalog, protected lessons, progress, and an instructor studio |
+| [courses-members-area](./courses-members-area/) | Headless courses on core REST, with Teacher and Student roles |
 
 Planned next:
 
@@ -25,4 +25,4 @@ npm install
 npm run demo
 ```
 
-That starts WordPress with wp-env, installs JuanMa JWT Auth Pro 1.3.0, seeds Fieldnote, and opens the app at <http://localhost:5173>. Docker is required for the default wp-env runtime. See the example README for WordPress Studio and for what the app expects from plugin 1.3.0.
+That starts WordPress with wp-env, installs JuanMa JWT Auth Pro 1.3.0, seeds Fieldnote with WP-CLI, and opens the app at <http://localhost:5173>. Docker is required. See the example README for WordPress Studio.

@@ -1,0 +1,9 @@
+node_modules/
+_site/
+dist/
+.wp-env/
+.env.local
+*.log
+.DS_Store
+courses-members-area/wordpress/mu-plugins/mail-log/*
+!courses-members-area/wordpress/mu-plugins/mail-log/.gitkeep

@@ -1,0 +1,10 @@
+{
+  "name": "@examples/wp-connect",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Shared WordPress URL check, REST URL builder, and site-URL storage for these examples. The settings screen stays in each example.",
+  "exports": {
+    ".": "./src/index.ts"
+  }
+}

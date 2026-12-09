@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<rss version="2.0"
+	xmlns:excerpt="http://wordpress.org/export/1.2/excerpt/"
+	xmlns:content="http://purl.org/rss/1.0/modules/content/"
+	xmlns:dc="http://purl.org/dc/elements/1.1/"
+	xmlns:wp="http://wordpress.org/export/1.2/">
+<channel>
+	<title>Fieldnote sample</title>
+	<description>Three short courses. Import after Fieldnote is active.</description>
+	<wp:wxr_version>1.2</wp:wxr_version>
+	<item>
+		<title>Letterpress for small studios</title>
+		<content:encoded><![CDATA[<p>A short course on locking a form and pulling a clean impression.</p>]]></content:encoded>
+		<excerpt:encoded><![CDATA[Lock up a short form, pull a clean impression, and finish a run without wasting the good paper.]]></excerpt:encoded>
+		<wp:post_id>101</wp:post_id>
+		<wp:post_name>letterpress-for-small-studios</wp:post_name>
+		<wp:status>publish</wp:status>
+		<wp:post_type>fieldnote_course</wp:post_type>
+		<wp:postmeta><wp:meta_key>fieldnote_level</wp:meta_key><wp:meta_value><![CDATA[Foundations]]></wp:meta_value></wp:postmeta>
+	</item>
+	<item>
+		<title>Setting type and locking the form</title>
+		<content:encoded><![CDATA[<p>Plane from the center out. Correct the typos on newsprint.</p>]]></content:encoded>
+		<excerpt:encoded><![CDATA[Compose the line, plane the form, and proof on newsprint.]]></excerpt:encoded>
+		<wp:post_id>111</wp:post_id>
+		<wp:post_parent>101</wp:post_parent>
+		<wp:menu_order>1</wp:menu_order>
+		<wp:post_name>letterpress-setting-type</wp:post_name>
+		<wp:status>publish</wp:status>
+		<wp:post_type>fieldnote_lesson</wp:post_type>
+		<wp:postmeta><wp:meta_key>fieldnote_duration</wp:meta_key><wp:meta_value><![CDATA[18 min]]></wp:meta_value></wp:postmeta>
+	</item>
+	<item>
+		<title>Ink, paper, and a clean impression</title>
+		<content:encoded><![CDATA[<p>You want a kiss you can feel with a fingernail, not a bruise.</p>]]></content:encoded>
+		<excerpt:encoded><![CDATA[Roll the ink out until the slab sounds the same on every pass.]]></excerpt:encoded>
+		<wp:post_id>112</wp:post_id>
+		<wp:post_parent>101</wp:post_parent>
+		<wp:menu_order>2</wp:menu_order>
+		<wp:post_name>letterpress-impression</wp:post_name>
+		<wp:status>publish</wp:status>
+		<wp:post_type>fieldnote_lesson</wp:post_type>
+		<wp:postmeta><wp:meta_key>fieldnote_duration</wp:meta_key><wp:meta_value><![CDATA[16 min]]></wp:meta_value></wp:postmeta>
+	</item>
+	<item>
+		<title>Natural dye, from garden to cloth</title>
+		<content:encoded><![CDATA[<p>Mordant, dye, rinse, and write down what you did.</p>]]></content:encoded>
+		<excerpt:encoded><![CDATA[Mordant cloth, build a small palette from walnut and onion, and keep notes you can repeat.]]></excerpt:encoded>
+		<wp:post_id>102</wp:post_id>
+		<wp:post_name>natural-dye-from-garden-to-cloth</wp:post_name>
+		<wp:status>publish</wp:status>
+		<wp:post_type>fieldnote_course</wp:post_type>
+		<wp:postmeta><wp:meta_key>fieldnote_level</wp:meta_key><wp:meta_value><![CDATA[Studio]]></wp:meta_value></wp:postmeta>
+	</item>
+	<item>
+		<title>Mordants that keep the color</title>
+		<content:encoded><![CDATA[<p>Weigh the dry cloth, then weigh the alum as a percentage of that weight.</p>]]></content:encoded>
+		<excerpt:encoded><![CDATA[A dye bath without a mordant is a stain that leaves in the wash.]]></excerpt:encoded>
+		<wp:post_id>121</wp:post_id>
+		<wp:post_parent>102</wp:post_parent>
+		<wp:menu_order>1</wp:menu_order>
+		<wp:post_name>dye-mordant</wp:post_name>
+		<wp:status>publish</wp:status>
+		<wp:post_type>fieldnote_lesson</wp:post_type>
+		<wp:postmeta><wp:meta_key>fieldnote_duration</wp:meta_key><wp:meta_value><![CDATA[15 min]]></wp:meta_value></wp:postmeta>
+	</item>
+	<item>
+		<title>Pricing a workshop</title>
+		<content:encoded><![CDATA[<p>Most underpriced workshops leave out the day before and the day after.</p>]]></content:encoded>
+		<excerpt:encoded><![CDATA[Price a teaching day from the costs you already pay.]]></excerpt:encoded>
+		<wp:post_id>103</wp:post_id>
+		<wp:post_name>pricing-a-workshop</wp:post_name>
+		<wp:status>publish</wp:status>
+		<wp:post_type>fieldnote_course</wp:post_type>
+		<wp:postmeta><wp:meta_key>fieldnote_level</wp:meta_key><wp:meta_value><![CDATA[Practice]]></wp:meta_value></wp:postmeta>
+	</item>
+	<item>
+		<title>What a day in the studio actually costs</title>
+		<content:encoded><![CDATA[<p>Divide by the number of students you can actually teach.</p>]]></content:encoded>
+		<excerpt:encoded><![CDATA[List the costs that show up because the workshop exists.]]></excerpt:encoded>
+		<wp:post_id>131</wp:post_id>
+		<wp:post_parent>103</wp:post_parent>
+		<wp:menu_order>1</wp:menu_order>
+		<wp:post_name>pricing-day-cost</wp:post_name>
+		<wp:status>publish</wp:status>
+		<wp:post_type>fieldnote_lesson</wp:post_type>
+		<wp:postmeta><wp:meta_key>fieldnote_duration</wp:meta_key><wp:meta_value><![CDATA[12 min]]></wp:meta_value></wp:postmeta>
+	</item>
+</channel>
+</rss>

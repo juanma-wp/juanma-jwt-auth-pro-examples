@@ -1,0 +1,21 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/wp-env.json",
+  "phpVersion": "8.2",
+  "plugins": [
+    "https://downloads.wordpress.org/plugin/juanma-jwt-auth-pro.1.3.0.zip",
+    "./wordpress/fieldnote-courses"
+  ],
+  "port": 8888,
+  "testsPort": 8889,
+  "testsEnvironment": false,
+  "mappings": {
+    "wp-content/mu-plugins": "./wordpress/mu-plugins"
+  },
+  "config": {
+    "WP_DEBUG": true,
+    "WP_DEBUG_LOG": true,
+    "WP_DEBUG_DISPLAY": false,
+    "WP_ENVIRONMENT_TYPE": "local",
+    "JMJAP_SECRET": "fieldnote-local-demo-secret-not-for-production-use-32chars"
+  }
+}

@@ -51,6 +51,7 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           name: plugin-zips
@@ -62,8 +63,9 @@ jobs:
           zip=$(find zips -name 'fieldnote-courses.zip' -print -quit)
           test -n "$zip"
           tag=fieldnote-courses-1.2.0
-          if gh release view "$tag" >/dev/null 2>&1; then
-            gh release upload "$tag" "$zip" --clobber
+          repo="${{ github.repository }}"
+          if gh release view "$tag" --repo "$repo" >/dev/null 2>&1; then
+            gh release upload "$tag" "$zip" --repo "$repo" --clobber
           else
-            gh release create "$tag" "$zip" --title "Fieldnote 1.2.0" --notes "Installable Fieldnote plugin. Activating it creates the Student and Teacher roles. The dev mail log is not in this zip."
+            gh release create "$tag" "$zip" --repo "$repo" --target "${{ github.sha }}" --title "Fieldnote 1.2.0" --notes "Installable Fieldnote plugin. Activating it creates the Student and Teacher roles. The dev mail log is not in this zip."
           fi

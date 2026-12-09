@@ -1,0 +1,122 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(1000px 420px at 0% -10%, rgba(61, 107, 86, 0.12), transparent 55%),
+    radial-gradient(800px 380px at 100% 0%, rgba(157, 59, 44, 0.08), transparent 46%),
+    #f3efe6;
+  color: #1c1915;
+  font-family: Figtree, 'Avenir Next', 'Segoe UI', sans-serif;
+}
+
+::selection {
+  background: #d7e4db;
+}
+
+.btn-primary,
+.btn-secondary,
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  padding: 0.65rem 1.1rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+
+.btn-primary {
+  background: #234237;
+  color: #f7f3ea;
+}
+
+.btn-primary:hover {
+  background: #1a332a;
+}
+
+.btn-secondary {
+  background: transparent;
+  color: #234237;
+  border: 1px solid #234237;
+}
+
+.btn-secondary:hover {
+  background: #234237;
+  color: #f7f3ea;
+}
+
+.btn-ghost {
+  background: transparent;
+  color: #5c564c;
+  border: 1px solid #e4d9c8;
+}
+
+.btn-ghost:hover {
+  color: #1c1915;
+  border-color: #1c1915;
+}
+
+.btn-primary:disabled,
+.btn-secondary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.field {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.field span {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.field input,
+.field textarea,
+.field select {
+  width: 100%;
+  border: 1px solid #e4d9c8;
+  background: #fffdf8;
+  border-radius: 0.8rem;
+  padding: 0.75rem 0.85rem;
+  color: #1c1915;
+}
+
+.field textarea {
+  min-height: 8rem;
+  resize: vertical;
+}
+
+.field input:focus,
+.field textarea:focus,
+.field select:focus {
+  outline: 2px solid #234237;
+  outline-offset: 1px;
+  border-color: transparent;
+}
+
+.prose-lesson p {
+  margin: 0 0 1rem;
+  line-height: 1.7;
+}
+
+.prose-lesson p:last-child {
+  margin-bottom: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    scroll-behavior: auto !important;
+    transition: none !important;
+  }
+}

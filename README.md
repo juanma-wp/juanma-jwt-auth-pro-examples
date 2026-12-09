@@ -11,10 +11,10 @@ Published site, from the `main` branch: <https://juanma-wp.github.io/juanma-jwt-
 | Folder | Product |
 | --- | --- |
 | [courses-members-area](./courses-members-area/) | Fieldnote courses. The live app is [courses-members-area](https://juanma-wp.github.io/juanma-jwt-auth-pro-examples/courses-members-area/). |
+| [my-account-devices](./my-account-devices/) | Harbor account and connected refresh sessions. Includes its [companion guide](./my-account-devices/GUIDE.md). |
 
 Planned next:
 
-- My Account with connected devices
 - Editorial app
 - Headless WooCommerce
 - CLI

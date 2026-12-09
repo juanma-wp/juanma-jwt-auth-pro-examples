@@ -17,6 +17,18 @@
           "url": "courses-members-area/fieldnote-courses.zip"
         }
       ]
+    },
+    {
+      "slug": "my-account-devices",
+      "title": "Harbor",
+      "description": "Your account and connected refresh sessions. Revoke one device or every session, and explore access-token expiry.",
+      "folder": "my-account-devices",
+      "plugins": [
+        {
+          "name": "JuanMa JWT Auth Pro 1.3.0",
+          "url": "https://wordpress.org/plugins/juanma-jwt-auth-pro/"
+        }
+      ]
     }
   ]
 }

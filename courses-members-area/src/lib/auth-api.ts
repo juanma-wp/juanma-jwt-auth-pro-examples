@@ -1,6 +1,6 @@
-import { wpBaseUrl } from './config'
 import { ApiError, readErrorBody } from './errors'
 import type { TokenBundle } from './coordinator'
+import { wpRest } from './site'
 
 export type SessionUser = {
   id: string
@@ -16,8 +16,8 @@ type Envelope = {
   message?: string
 }
 
-function endpoint(path: string): string {
-  return `${wpBaseUrl}/${path.replace(/^\//, '')}`
+function endpoint(route: string): string {
+  return wpRest(route)
 }
 
 async function readJson(response: Response): Promise<unknown> {
@@ -51,11 +51,11 @@ export function mapUser(raw: unknown): SessionUser {
 async function fail(response: Response, fallback: string): Promise<never> {
   const body = await readJson(response)
   const parsed = readErrorBody(body, fallback)
-  throw new ApiError(parsed.message, response.status, parsed.code)
+  throw new ApiError(parsed.message, response.status, parsed.code, parsed.hint)
 }
 
 export async function loginRequest(username: string, password: string): Promise<{ token: TokenBundle; user: SessionUser }> {
-  const response = await fetch(endpoint('wp-json/jwt/v1/token'), {
+  const response = await fetch(endpoint('/jwt/v1/token'), {
     method: 'POST',
     credentials: 'include',
     headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
@@ -70,7 +70,7 @@ export async function loginRequest(username: string, password: string): Promise<
 }
 
 export async function refreshRequest(): Promise<TokenBundle> {
-  const response = await fetch(endpoint('wp-json/jwt/v1/refresh'), {
+  const response = await fetch(endpoint('/jwt/v1/refresh'), {
     method: 'POST',
     credentials: 'include',
     headers: { Accept: 'application/json' },
@@ -84,7 +84,7 @@ export async function refreshRequest(): Promise<TokenBundle> {
 }
 
 export async function verifyRequest(accessToken: string): Promise<SessionUser> {
-  const response = await fetch(endpoint('wp-json/jwt/v1/verify'), {
+  const response = await fetch(endpoint('/jwt/v1/verify'), {
     credentials: 'include',
     headers: { Accept: 'application/json', Authorization: `Bearer ${accessToken}` },
   })
@@ -94,7 +94,7 @@ export async function verifyRequest(accessToken: string): Promise<SessionUser> {
 }
 
 export async function logoutRequest(): Promise<void> {
-  await fetch(endpoint('wp-json/jwt/v1/logout'), {
+  await fetch(endpoint('/jwt/v1/logout'), {
     method: 'POST',
     credentials: 'include',
     headers: { Accept: 'application/json' },

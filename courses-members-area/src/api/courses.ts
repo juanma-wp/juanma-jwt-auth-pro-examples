@@ -1,5 +1,6 @@
 import { api } from '../lib/api'
 import { ApiError } from '../lib/errors'
+import { wpRest } from '../lib/site'
 
 export type Course = {
   id: number
@@ -103,44 +104,45 @@ export function mapMe(value: unknown): Me {
 }
 
 export function listCourses(): Promise<Course[]> {
-  return api.get('wp-json/wp/v2/courses?per_page=100&orderby=id&order=asc').then((value) =>
+  return api.get(wpRest('/wp/v2/courses', { per_page: 100, orderby: 'id', order: 'asc' })).then((value) =>
     (value as unknown[]).map(mapCourse),
   )
 }
 
 export function getCourse(id: number): Promise<Course> {
-  return api.get(`wp-json/wp/v2/courses/${id}`).then(mapCourse)
+  return api.get(wpRest(`/wp/v2/courses/${id}`)).then(mapCourse)
 }
 
 export function listLessons(parent?: number): Promise<Lesson[]> {
-  const query = parent ? `parent=${parent}&` : ''
+  const query: Record<string, string | number> = { per_page: 100, orderby: 'menu_order', order: 'asc' }
+  if (parent) query.parent = parent
   return api
-    .get(`wp-json/wp/v2/lessons?${query}per_page=100&orderby=menu_order&order=asc`)
+    .get(wpRest('/wp/v2/lessons', query))
     .then((value) => (value as unknown[]).map(mapLesson).sort((a, b) => a.menuOrder - b.menuOrder || a.id - b.id))
 }
 
 export function getLesson(id: number): Promise<Lesson> {
-  return api.get(`wp-json/wp/v2/lessons/${id}`).then(mapLesson)
+  return api.get(wpRest(`/wp/v2/lessons/${id}`)).then(mapLesson)
 }
 
 export function getMe(): Promise<Me> {
-  return api.get('wp-json/wp/v2/users/me?context=edit').then(mapMe)
+  return api.get(wpRest('/wp/v2/users/me', { context: 'edit' })).then(mapMe)
 }
 
 export function updateMe(input: { name?: string; description?: string }): Promise<Me> {
-  return api.post('wp-json/wp/v2/users/me', input).then(mapMe)
+  return api.post(wpRest('/wp/v2/users/me'), input).then(mapMe)
 }
 
 export function enroll(courseId: number): Promise<Tracking> {
-  return api.post(`wp-json/fieldnote/v1/courses/${courseId}/enroll`).then((value) => value as Tracking)
+  return api.post(wpRest(`/fieldnote/v1/courses/${courseId}/enroll`)).then((value) => value as Tracking)
 }
 
 export function completeLesson(id: number): Promise<Tracking> {
-  return api.post(`wp-json/fieldnote/v1/lessons/${id}/complete`).then((value) => value as Tracking)
+  return api.post(wpRest(`/fieldnote/v1/lessons/${id}/complete`)).then((value) => value as Tracking)
 }
 
 export function uncompleteLesson(id: number): Promise<Tracking> {
-  return api.delete(`wp-json/fieldnote/v1/lessons/${id}/complete`).then((value) => value as Tracking)
+  return api.delete(wpRest(`/fieldnote/v1/lessons/${id}/complete`)).then((value) => value as Tracking)
 }
 
 export function createCourse(input: {
@@ -152,7 +154,7 @@ export function createCourse(input: {
   lessonDuration: string
 }): Promise<Course> {
   return api
-    .post('wp-json/wp/v2/courses', {
+    .post(wpRest('/wp/v2/courses'), {
       title: input.title,
       excerpt: input.summary,
       content: input.summary,
@@ -161,7 +163,7 @@ export function createCourse(input: {
     })
     .then(mapCourse)
     .then(async (course) => {
-      await api.post('wp-json/wp/v2/lessons', {
+      await api.post(wpRest('/wp/v2/lessons'), {
         title: input.lessonTitle,
         content: input.lessonContent,
         excerpt: input.lessonContent.slice(0, 140),
@@ -180,7 +182,7 @@ export function createLesson(
   order: number,
 ): Promise<Lesson> {
   return api
-    .post('wp-json/wp/v2/lessons', {
+    .post(wpRest('/wp/v2/lessons'), {
       title: input.title,
       content: input.content,
       excerpt: input.content.slice(0, 140),

@@ -4,7 +4,19 @@ A members' studio for short practical courses. Anyone can browse the catalog. Le
 
 Sign-in is [JuanMa JWT Auth Pro](https://github.com/juanma-wp/juanma-jwt-auth-pro) **1.3.0** ([WordPress.org](https://wordpress.org/plugins/juanma-jwt-auth-pro/)). Courses, lessons, and profile use `/wp/v2`. Two small routes under `fieldnote/v1` save enrollment and progress, because core cannot check those values.
 
-## Run it
+## Quick start
+
+The published demo is <https://juanma-wp.github.io/juanma-jwt-auth-pro-examples/courses-members-area/>. It is not tied to one WordPress site. You point it at yours.
+
+1. On the WordPress site, install [JuanMa JWT Auth Pro 1.3.0](https://wordpress.org/plugins/juanma-jwt-auth-pro/) and [Fieldnote](https://juanma-wp.github.io/juanma-jwt-auth-pro-examples/courses-members-area/fieldnote-courses.zip). Activate Fieldnote. That creates the Student and Teacher roles. The zip does not include the local mail log.
+2. Optional sample courses: in wp-admin, Tools → Import → WordPress, and upload `sample/fieldnote-sample.xml` from the plugin folder. WordPress offers to install the importer the first time. The local WP-CLI seed is only for the Docker demo.
+3. If new accounts should be students, open Settings → General, allow anyone to register, and set the new user default role to Student. Create your user at `wp-login.php?action=register`.
+4. Serve WordPress over HTTPS. In JuanMa JWT Auth Pro, set Allowed origins to `https://juanma-wp.github.io` with nothing after the host. Leave cookie auto-detect on, or set the constants in the cross-site section below.
+5. Open the demo, choose WordPress, enter the site URL, and sign in with that user.
+
+Routes in the demo use a hash (`/#/login`) so GitHub Pages can host more than one example without a server rewrite. `redirect_to` back to this app works for another port on the same host. WordPress does not send the browser to a different host, so after sign-up on your own site you return to the demo and sign in there.
+
+## Run it locally
 
 Docker is required. Seeding runs WP-CLI with `wp-env run cli`. The PHP and Playground runtimes of wp-env cannot run that command, so this example does not start them.
 
@@ -87,7 +99,7 @@ One plugin, `wordpress/fieldnote-courses/fieldnote-courses.php`, plus the dev ma
 
 | Piece | Why it is not core REST alone |
 | --- | --- |
-| Roles and capabilities | Core has no Teacher or Student role. `capability_type` and `map_meta_cap` make `/wp/v2/courses` and `/wp/v2/lessons` enforce create, edit, and publish. |
+| Roles and capabilities | Core has no Teacher or Student role. They are created on activation, and again on `init` so an update can add a capability. `capability_type` and `map_meta_cap` make `/wp/v2/courses` and `/wp/v2/lessons` enforce create, edit, and publish. |
 | Course and lesson post types | Core has posts and pages, not a course with a level and lessons ordered under it. `show_in_rest` puts them on `/wp/v2/courses` and `/wp/v2/lessons`. |
 | `fieldnote_level` and `fieldnote_duration` | `register_post_meta` so those fields travel with the core post response. |
 | Enrollment and completed-lesson user meta | `register_meta` with an auth callback so only that user, or someone with `edit_users`, can edit the keys. `/wp/v2/users/me?context=edit` returns them. |
@@ -128,11 +140,21 @@ wp option patch update jwt_auth_pro_general_settings cors_allowed_origins "http:
 
 Scheme and port must match. An empty list denies cross-origin browser requests. A bare `*` is ignored.
 
-### HTTPS
+### A site on another domain
 
-This demo is HTTP on `localhost:5173` talking to HTTP on `localhost:8888`. Those two ports are the same site. On a local wp-env or Studio site the refresh cookie is `Path=/; HttpOnly; SameSite=Lax`, without `Secure`.
+The page on `https://juanma-wp.github.io` and a WordPress site on any other host are cross-site. Checked against JuanMa JWT Auth Pro 1.3.0:
 
-Do not serve this dev server over HTTPS against that HTTP WordPress. Chrome treats the schemes as different sites and rejects the `Lax` cookie. A cross-site refresh cookie needs `SameSite=None` and `Secure`, which means WordPress itself is on HTTPS.
+| Setting | Value |
+| --- | --- |
+| WordPress | HTTPS. `SameSite=None` is rejected without `Secure`, including on localhost. |
+| CORS | Option `jwt_auth_pro_general_settings`, key `cors_allowed_origins`, one origin per line. Use `https://juanma-wp.github.io`. An origin has no path. Scheme and port must match. An empty list, or a bare `*`, does not allow the browser. |
+| Refresh cookie | Name `wp_jwt_refresh_token`, `HttpOnly`, no `Domain` (host only). |
+| SameSite and Secure | Auto-detect. When the login request is cross-site and the site is HTTPS, 1.3.0 sets `SameSite=None` and `Secure`. Constants override that: `JWT_AUTH_COOKIE_SAMESITE` and `JWT_AUTH_COOKIE_SECURE`. |
+| Path | In production, pretty permalinks use `/wp-json/` (or a subdirectory plus `wp-json/`). Plain permalinks (`?rest_route=`) use the home path, usually `/`, because the request URL does not start with `/wp-json/`. Override with `JWT_AUTH_COOKIE_PATH`. |
+
+The access token stays in memory. `localStorage` keeps one key, `fieldnote.wpUrl`, the site address. After a cross-site sign-in, `sessionStorage` keeps a flag so a reload can explain a missing refresh cookie. That flag is not a token. A reload asks `/jwt/v1/refresh` to send the cookie. If the browser kept it, the session returns. If it did not, and this tab had signed in to a site on another host, the app says so. Safari ITP, Firefox ETP, and Chrome with third-party cookies blocked drop that cookie. Sign-in still works until you reload or the access token expires. Allowing cookies for the Pages site in the browser is the client-side fix. The server-side fix is the table above.
+
+Local dev is HTTP on `localhost:5173` talking to HTTP on `localhost:8888`. Those two ports are the same site, so the cookie is `Path=/; HttpOnly; SameSite=Lax`, without `Secure`. Do not serve this dev server over HTTPS against that HTTP WordPress. Chrome treats the schemes as different sites and rejects the `Lax` cookie.
 
 - [Frontend and WordPress over HTTP and HTTPS](https://jwt-auth-pro.juanma.codes/blog/frontend-wordpress-http-https/)
 - [JWT Auth Pro with wp-env](https://jwt-auth-pro.juanma.codes/blog/jwt-auth-pro-with-wp-env/)

@@ -27,6 +27,44 @@ type ClientOptions = {
 export function createApiClient(options: ClientOptions): ApiClient {
   const prefixUrl = options.baseUrl.replace(/\/$/, '')
   const authPaths = ['/jwt/v1/token', '/jwt/v1/refresh', '/jwt/v1/logout']
+  const isAuthCall = (url: string) => {
+    let decoded = url
+    try {
+      decoded = decodeURIComponent(url)
+    } catch {
+      decoded = url
+    }
+    return authPaths.some((path) => url.includes(path) || decoded.includes(path))
+  }
+
+  const hooks = {
+    beforeRequest: [
+      (request: Request) => {
+        const token = options.auth.getAccessToken()
+        if (token) request.headers.set('Authorization', `Bearer ${token}`)
+        if (options.debug) {
+          console.info('[fieldnote]', request.method, request.url, 'bearer', Boolean(token))
+        }
+      },
+    ],
+    afterResponse: [
+      async (request: Request, _options: unknown, response: Response) => {
+        if (response.status !== 401) return
+        if (request.headers.get(RETRY_HEADER) === '1') return
+        if (isAuthCall(request.url)) return
+        if (!options.auth.getAccessToken()) return
+        if (options.debug) console.info('[fieldnote] 401, refreshing once', request.url)
+        try {
+          const next = await options.auth.refresh()
+          request.headers.set('Authorization', `Bearer ${next}`)
+          request.headers.set(RETRY_HEADER, '1')
+          return ky(request, { credentials: 'include', retry: { limit: 0 }, fetch: options.fetch })
+        } catch (error) {
+          if (options.debug) console.info('[fieldnote] refresh after 401 failed', error)
+        }
+      },
+    ],
+  }
 
   const client: KyInstance = ky.create({
     prefixUrl,
@@ -34,39 +72,22 @@ export function createApiClient(options: ClientOptions): ApiClient {
     timeout: 20000,
     retry: { limit: 0 },
     fetch: options.fetch,
-    hooks: {
-      beforeRequest: [
-        (request) => {
-          const token = options.auth.getAccessToken()
-          if (token) request.headers.set('Authorization', `Bearer ${token}`)
-          if (options.debug) {
-            console.info('[fieldnote]', request.method, request.url, 'bearer', Boolean(token))
-          }
-        },
-      ],
-      afterResponse: [
-        async (request, _options, response) => {
-          if (response.status !== 401) return
-          if (request.headers.get(RETRY_HEADER) === '1') return
-          if (authPaths.some((path) => request.url.includes(path))) return
-          if (!options.auth.getAccessToken()) return
-          if (options.debug) console.info('[fieldnote] 401, refreshing once', request.url)
-          try {
-            const next = await options.auth.refresh()
-            request.headers.set('Authorization', `Bearer ${next}`)
-            request.headers.set(RETRY_HEADER, '1')
-            return ky(request, { credentials: 'include', retry: { limit: 0 }, fetch: options.fetch })
-          } catch (error) {
-            if (options.debug) console.info('[fieldnote] refresh after 401 failed', error)
-          }
-        },
-      ],
-    },
+    hooks,
+  })
+
+  const absoluteClient: KyInstance = ky.create({
+    credentials: 'include',
+    timeout: 20000,
+    retry: { limit: 0 },
+    fetch: options.fetch,
+    hooks,
   })
 
   async function send(method: 'get' | 'post' | 'patch' | 'delete', path: string, json?: unknown): Promise<unknown> {
     try {
-      const response = await client[method](path.replace(/^\//, ''), json === undefined ? undefined : { json })
+      const absolute = /^https?:\/\//i.test(path)
+      const target = absolute ? path : path.replace(/^\//, '')
+      const response = await (absolute ? absoluteClient : client)[method](target, json === undefined ? undefined : { json })
       if (response.status === 204) return null
       return await response.json()
     } catch (error) {

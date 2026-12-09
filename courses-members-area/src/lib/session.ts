@@ -1,7 +1,10 @@
-import { debugLog } from './config'
+import { refreshFailureNotice } from '@wp-connect'
+import { crossSiteLoginKey, debugLog } from './config'
 import { createAuthCoordinator } from './coordinator'
 import { loginRequest, logoutRequest, refreshRequest, verifyRequest, type SessionUser } from './auth-api'
+import { ApiError } from './errors'
 import { readClaims } from './jwt'
+import { getSite } from './site'
 
 function browserLock() {
   const locks = globalThis.navigator?.locks
@@ -30,19 +33,48 @@ function noteToken(accessToken: string): void {
   debugLog('access token claims', claims ? { sub: claims.sub, exp: claims.exp, iss: claims.iss, roles: claims.roles } : null)
 }
 
-let boot: Promise<SessionUser | null> | null = null
+export type BootResult = { user: SessionUser | null; notice: string | null }
 
-export function bootstrapSession(): Promise<SessionUser | null> {
+let boot: Promise<BootResult> | null = null
+
+function hostsDiffer(siteUrl: string): boolean {
+  try {
+    return new URL(siteUrl).host !== window.location.host
+  } catch {
+    return true
+  }
+}
+
+function markCrossSiteLogin(): void {
+  const site = getSite()
+  if (!site || !hostsDiffer(site.url)) {
+    sessionStorage.removeItem(crossSiteLoginKey)
+    return
+  }
+  sessionStorage.setItem(crossSiteLoginKey, '1')
+}
+
+export function resetBoot(): void {
+  boot = null
+}
+
+export function bootstrapSession(): Promise<BootResult> {
   if (!boot) {
     boot = (async () => {
       try {
         const accessToken = await auth.refresh()
         noteToken(accessToken)
-        return await verifyRequest(accessToken)
+        return { user: await verifyRequest(accessToken), notice: null }
       } catch (error) {
         debugLog('silent refresh skipped', error)
         auth.forgetLocal()
-        return null
+        const notice = refreshFailureNotice({
+          code: error instanceof ApiError ? error.code : '',
+          hint: error instanceof ApiError ? error.hint : '',
+          hadCrossSiteLogin: sessionStorage.getItem(crossSiteLoginKey) === '1',
+          pageOrigin: window.location.origin,
+        })
+        return { user: null, notice }
       }
     })()
   }
@@ -53,6 +85,7 @@ export async function login(username: string, password: string): Promise<Session
   const result = await loginRequest(username, password)
   auth.setSession(result.token)
   noteToken(result.token.accessToken)
+  markCrossSiteLogin()
   return result.user
 }
 
@@ -63,5 +96,6 @@ export async function logout(): Promise<void> {
     debugLog('logout request failed', error)
   } finally {
     auth.signOutLocal()
+    sessionStorage.removeItem(crossSiteLoginKey)
   }
 }

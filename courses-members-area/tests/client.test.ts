@@ -112,4 +112,24 @@ describe('API client 401 retry', () => {
     expect(started.stats.refreshes).toBe(0)
     auth.dispose()
   })
+
+  it('does not prefix an absolute WordPress URL', async () => {
+    const started = await listen(() => (req, res) => {
+      if (req.url?.startsWith('/wp-json/wp/v2/courses')) {
+        res.setHeader('content-type', 'application/json')
+        res.end(JSON.stringify([{ id: 16 }]))
+        return
+      }
+      res.statusCode = 404
+      res.end()
+    })
+    server = started.server
+    const auth = createAuthCoordinator({
+      refresh: async () => ({ accessToken: 'unused', expiresIn: 3600 }),
+    })
+    const client = createApiClient({ baseUrl: 'http://127.0.0.1', auth })
+    const body = await client.get(`${started.base}/wp-json/wp/v2/courses?per_page=100`)
+    expect(body).toEqual([{ id: 16 }])
+    auth.dispose()
+  })
 })

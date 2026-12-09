@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Fieldnote
  * Description: Teacher and Student roles for the Fieldnote example. Courses and lessons are custom post types on the core REST API. Lesson text is removed from that response unless the reader is enrolled or teaches. Progress and enrollment are user meta, rejected when the lesson or course is not theirs to track.
- * Version: 1.1.0
+ * Version: 1.2.0
  * Author: Fieldnote example
  * Requires at least: 6.2
  * Requires PHP: 7.4
@@ -69,6 +69,28 @@ function fieldnote_init(): void {
 	fieldnote_register_meta();
 }
 add_action( 'init', 'fieldnote_init' );
+
+/**
+ * Roles exist as soon as the plugin is activated, including on a site that
+ * never runs the demo seed. init repeats the grant so an update can add a
+ * capability without asking for reactivation. Roles are left in place on
+ * deactivation.
+ */
+function fieldnote_activate(): void {
+	fieldnote_register_roles();
+	fieldnote_register_post_types();
+	flush_rewrite_rules();
+}
+register_activation_hook( __FILE__, 'fieldnote_activate' );
+
+/**
+ * Drop the rewrite rules this plugin added. Roles stay, so existing students
+ * and teachers keep their capabilities.
+ */
+function fieldnote_deactivate(): void {
+	flush_rewrite_rules();
+}
+register_deactivation_hook( __FILE__, 'fieldnote_deactivate' );
 
 /**
  * Student (alumno) and Teacher (profesor). Administrators receive every cap.

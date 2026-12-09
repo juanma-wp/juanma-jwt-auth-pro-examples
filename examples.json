@@ -1,0 +1,22 @@
+{
+  "repository": "juanma-jwt-auth-pro-examples",
+  "examples": [
+    {
+      "slug": "courses-members-area",
+      "title": "Fieldnote",
+      "description": "A members' studio for short practical courses. The catalog is public. Lesson text is for an enrolled student or a teacher.",
+      "folder": "courses-members-area",
+      "pluginZip": "wordpress/fieldnote-courses",
+      "plugins": [
+        {
+          "name": "JuanMa JWT Auth Pro 1.3.0",
+          "url": "https://wordpress.org/plugins/juanma-jwt-auth-pro/"
+        },
+        {
+          "name": "Fieldnote",
+          "url": "courses-members-area/fieldnote-courses.zip"
+        }
+      ]
+    }
+  ]
+}

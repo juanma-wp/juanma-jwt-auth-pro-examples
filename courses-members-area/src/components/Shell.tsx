@@ -10,7 +10,7 @@ const linkClass = ({ isActive }: { isActive: boolean }) =>
   `text-sm font-medium ${isActive ? 'text-ink' : 'text-mute hover:text-ink'}`
 
 export function Shell({ children }: { children: React.ReactNode }) {
-  const { user, logout } = useAuth()
+  const { user, logout, cookieNotice, dismissCookieNotice } = useAuth()
   const navigate = useNavigate()
 
   async function onLogout() {
@@ -35,6 +35,9 @@ export function Shell({ children }: { children: React.ReactNode }) {
           <nav className="flex items-center gap-5" aria-label="Primary">
             <NavLink to="/" end className={linkClass}>
               Catalog
+            </NavLink>
+            <NavLink to="/settings" className={linkClass}>
+              WordPress
             </NavLink>
             {user && (
               <NavLink to="/studio" className={linkClass}>
@@ -67,6 +70,14 @@ export function Shell({ children }: { children: React.ReactNode }) {
         </div>
       </header>
       <main id="main" className="mx-auto max-w-6xl px-5 py-10">
+        {cookieNotice && (
+          <p role="status" className="mb-8 rounded-3xl border border-clay/30 bg-claysoft px-5 py-4 text-sm leading-relaxed text-ink">
+            {cookieNotice}{' '}
+            <button type="button" className="font-medium text-moss underline" onClick={dismissCookieNotice}>
+              Dismiss
+            </button>
+          </p>
+        )}
         {children}
       </main>
       <footer className="mx-auto max-w-6xl px-5 pb-10 text-sm text-mute">

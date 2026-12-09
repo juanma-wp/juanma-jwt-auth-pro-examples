@@ -2,16 +2,19 @@ import { FormEvent, useState } from 'react'
 import { Link, Navigate, useSearchParams } from 'react-router-dom'
 import { safeNext } from '../components/Protected'
 import { useAuth } from '../context/AuthContext'
-import { wpBaseUrl } from '../lib/config'
+import { appUrl } from '../lib/config'
 import { isApiError } from '../lib/errors'
+import { getSite } from '../lib/site'
 
 function wpLoginUrl(action: 'register' | 'lostpassword', next: string): string {
-  const redirectTo = `${window.location.origin}/login?${next}`
+  const site = getSite()
+  const base = site ? site.url : ''
+  const redirectTo = appUrl(`/login?${next}`)
   const params = new URLSearchParams({
     action,
     redirect_to: redirectTo,
   })
-  return `${wpBaseUrl}/wp-login.php?${params.toString()}`
+  return `${base}/wp-login.php?${params.toString()}`
 }
 
 export default function LoginPage() {

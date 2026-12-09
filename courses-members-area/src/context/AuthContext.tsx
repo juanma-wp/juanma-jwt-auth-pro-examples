@@ -1,0 +1,92 @@
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
+import { auth, bootstrapSession, login as loginSession, logout as logoutSession } from '../lib/session'
+import { verifyRequest, type SessionUser } from '../lib/auth-api'
+
+type AuthState = {
+  user: SessionUser | null
+  ready: boolean
+  login: (username: string, password: string) => Promise<void>
+  logout: () => Promise<void>
+}
+
+const AuthContext = createContext<AuthState | null>(null)
+
+export function canManageRoles(roles: string[]): boolean {
+  return roles.includes('administrator') || roles.includes('instructor')
+}
+
+export function roleLabel(roles: string[]): string {
+  if (roles.includes('administrator')) return 'Admin'
+  if (roles.includes('instructor')) return 'Instructor'
+  return 'Student'
+}
+
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const [user, setUser] = useState<SessionUser | null>(null)
+  const [ready, setReady] = useState(false)
+  const userRef = useRef<SessionUser | null>(null)
+  const readyRef = useRef(false)
+
+  useEffect(() => {
+    userRef.current = user
+  }, [user])
+
+  useEffect(() => {
+    readyRef.current = ready
+  }, [ready])
+
+  useEffect(() => {
+    return auth.subscribe(() => {
+      if (!readyRef.current) return
+      if (!auth.getAccessToken()) {
+        userRef.current = null
+        setUser(null)
+        return
+      }
+      if (userRef.current) return
+      void verifyRequest(auth.getAccessToken() as string)
+        .then((next) => {
+          userRef.current = next
+          setUser(next)
+        })
+        .catch(() => {
+          userRef.current = null
+          setUser(null)
+        })
+    })
+  }, [])
+
+  useEffect(() => {
+    let cancelled = false
+    void bootstrapSession().then((next) => {
+      if (cancelled) return
+      userRef.current = next
+      readyRef.current = true
+      setUser(next)
+      setReady(true)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  async function login(username: string, password: string) {
+    const next = await loginSession(username, password)
+    userRef.current = next
+    setUser(next)
+  }
+
+  async function logout() {
+    await logoutSession()
+    userRef.current = null
+    setUser(null)
+  }
+
+  return <AuthContext.Provider value={{ user, ready, login, logout }}>{children}</AuthContext.Provider>
+}
+
+export function useAuth(): AuthState {
+  const value = useContext(AuthContext)
+  if (!value) throw new Error('useAuth must be used within AuthProvider')
+  return value
+}

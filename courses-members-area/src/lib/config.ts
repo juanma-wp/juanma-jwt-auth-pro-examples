@@ -2,10 +2,10 @@ export const pagesBuild = import.meta.env.VITE_PAGES === 'true'
 
 export const debugEnabled = import.meta.env.VITE_DEBUG === 'true'
 
-/** Empty on the GitHub Pages build, so the settings screen asks for a site. Local dev uses wp-env. */
+/** Ask for a site by default. The Docker launcher supplies its wp-env URL explicitly. */
 export const defaultWpBaseUrl = pagesBuild
   ? ''
-  : (import.meta.env.VITE_WP_BASE_URL || 'http://localhost:8888').replace(/\/$/, '')
+  : (import.meta.env.VITE_WP_BASE_URL || '').replace(/\/$/, '')
 
 export const siteStorageKey = 'fieldnote.wpUrl'
 

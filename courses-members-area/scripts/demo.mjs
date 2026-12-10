@@ -8,7 +8,7 @@ const vite = path.join(root, 'node_modules', '.bin', 'vite')
 
 function run(command, args) {
   return new Promise((resolve, reject) => {
-    const child = spawn(command, args, { cwd: root, stdio: 'inherit' })
+    const child = spawn(command, args, { cwd: root, stdio: 'inherit', env: { ...process.env, VITE_WP_BASE_URL: 'http://localhost:8888' } })
     child.on('error', reject)
     child.on('exit', (code) => {
       if (code === 0) resolve()

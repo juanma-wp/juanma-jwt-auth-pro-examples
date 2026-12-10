@@ -6,53 +6,111 @@ Sign-in is [JuanMa JWT Auth Pro](https://github.com/juanma-wp/juanma-jwt-auth-pr
 
 ## Quick start
 
-The published demo is <https://juanma-wp.github.io/juanma-jwt-auth-pro-examples/courses-members-area/>. It is not tied to one WordPress site. You point it at yours.
+**Required: [WordPress Studio](https://wordpress.studio/) installed on your computer.** Use the [published Fieldnote app](https://juanma-wp.github.io/juanma-jwt-auth-pro-examples/courses-members-area/) with a WordPress site running in Studio on the same computer. You need internet access for downloads and permission to add a local domain and trust its certificate. No Node.js, npm, Git, Docker, hosting plan or WordPress.com account is needed for this path.
 
-1. On the WordPress site, install [JuanMa JWT Auth Pro 1.3.0](https://wordpress.org/plugins/juanma-jwt-auth-pro/) and [Fieldnote](https://juanma-wp.github.io/juanma-jwt-auth-pro-examples/courses-members-area/fieldnote-courses.zip). Activate Fieldnote. That creates the Student and Teacher roles. The zip does not include the local mail log.
-2. Optional sample courses: in wp-admin, Tools → Import → WordPress, and upload `sample/fieldnote-sample.xml` from the plugin folder. WordPress offers to install the importer the first time. The local WP-CLI seed is only for the Docker demo.
-3. If new accounts should be students, open Settings → General, allow anyone to register, and set the new user default role to Student. Create your user at `wp-login.php?action=register`.
-4. Serve WordPress over HTTPS. In JuanMa JWT Auth Pro, set Allowed origins to `https://juanma-wp.github.io` with nothing after the host. Leave cookie auto-detect on, or set the constants in the cross-site section below.
-5. Open the demo, choose WordPress, enter the site URL, and sign in with that user.
+### 1. Create a Studio site with HTTPS
 
-Routes in the demo use a hash (`/#/login`) so GitHub Pages can host more than one example without a server rewrite. `redirect_to` back to this app works for another port on the same host. WordPress does not send the browser to a different host, so after sign-up on your own site you return to the demo and sign in there.
+In Studio choose **Add site → Blank site**, name it **Fieldnote**, and open **Advanced**. Set **Domain name** to `fieldnote.wp.local` and enable **HTTPS**. Under **WordPress credentials**, set a username and password you can use in Fieldnote. Create the site and keep it running.
 
-## Run it locally
+Accept the system prompt to configure the local domain. Complete certificate trust using Studio's **Show certificate** or **Trust certificate** control. On macOS, follow the [certificate trust instructions](https://wordpress.studio/docs/ssl-in-studio/). This guide uses `fieldnote.wp.local` as a sample local domain; substitute the one you chose throughout.
 
-Docker is required. Seeding runs WP-CLI with `wp-env run cli`. The PHP and Playground runtimes of wp-env cannot run that command, so this example does not start them.
+**Check:** open `https://fieldnote.wp.local` directly in this browser without a certificate warning. Open **WP Admin** from Studio. Studio's automatic admin login does not supply a password for Fieldnote: if necessary, set one in **Users → Profile** and save it.
+
+### 2. Install both plugins and configure JWT
+
+Download the installable [JWT Auth Pro 1.3.0 zip](https://downloads.wordpress.org/plugin/juanma-jwt-auth-pro.1.3.0.zip) and [Fieldnote plugin zip](https://juanma-wp.github.io/juanma-jwt-auth-pro-examples/courses-members-area/fieldnote-courses.zip). In this site's WP Admin, use **Plugins → Add New Plugin → Upload Plugin** for each zip and activate both. The GitHub source-code zip is not the installable plugin. Fieldnote activation creates the Student and Teacher roles and the course and lesson post types.
+
+In **Settings → JuanMa JWT Auth Pro → JWT Settings**, choose **Generate New Secret**, then **Save Changes**. Keep the secret in WordPress. If `JMJAP_SECRET` is already configured in `wp-config.php`, it takes precedence over this saved value.
+
+In **General Settings → CORS Allowed Origins**, add the following origin and save. Enable the CORS switch if your version shows one:
+
+```text
+https://juanma-wp.github.io
+```
+
+Use the origin only: no trailing slash and no demo path. CORS permission and cookie permission are separate browser requirements.
+
+**Check:** both plugins are active, a signing secret is configured, and the saved CORS list contains the origin above.
+
+### 3. Import courses and create your student
+
+Download [fieldnote-sample.xml](https://raw.githubusercontent.com/juanma-wp/juanma-jwt-auth-pro-examples/main/courses-members-area/wordpress/fieldnote-courses/sample/fieldnote-sample.xml) using your browser's **Save link as** if it displays XML. In WP Admin choose **Tools → Import → WordPress**; install and run the importer if prompted, upload the XML and assign its content to your existing administrator. Keep Fieldnote active during the import so WordPress recognizes the course and lesson post types. Run the import once on this fresh site; it supplies three sample courses and their lessons, not demo users or enrollments.
+
+In **Users → Add New User**, create a user with the **Student** role and a password you know. For the first test, create the user here rather than relying on a registration email. Keep your administrator account for site configuration and publishing.
+
+**Check:** the WordPress **Courses** and **Lessons** lists contain the imported content, and the new user has the Student role. The `maya` and `elena` accounts are created only by the optional Docker seed; they do not exist on this Studio site.
+
+### 4. Connect and test the student journey
+
+On this same computer, open the [published Fieldnote app](https://juanma-wp.github.io/juanma-jwt-auth-pro-examples/courses-members-area/). Enter `https://fieldnote.wp.local` on **Connect a site**. Use the WordPress site root, leaving off `/wp-admin` and `/wp-json/`. Allow local-network access if the browser asks for it.
+
+Browse the catalog while signed out. Open a course and lesson: the title and excerpt are public; the lesson body is withheld. Sign in with the **Student** credentials from step 3. Open a course, choose **Enroll**, open a lesson and mark it complete. Open **Account** to check progress.
+
+**Check:** the enrolled student can read the lesson body and save progress. A new student starts with no enrollments. This example lets any student enroll in any published course; it has no payment or invitation check.
+
+To test publishing, sign out and sign in with your Studio administrator, or create a separate **Teacher** user in WP Admin. Open **Studio** in Fieldnote and publish a course and its first lesson. **Studio** in the app is its publishing screen; **WordPress Studio** is the desktop application running WordPress. A Student who submits the publishing form receives WordPress's expected **403**.
+
+### If a step does not work
+
+- **Site URL does not open directly:** start the site in Studio, check its custom domain and HTTPS, and finish certificate trust.
+- **Connect fails:** check both active plugins, the exact CORS origin and local-network permission. A URL that ends in `/wp-admin` or `/wp-json/` is not the site root.
+- **Sign-in fails:** use a WordPress user on this site with a known password. Set a password in WP Admin if Studio logged you in automatically. Check the signing secret if the error concerns configuration.
+- **The catalog is empty:** activate Fieldnote before importing the XML and check that Courses and Lessons exist in WP Admin. Connecting alone does not seed a site.
+- **A student sees no lesson body:** enroll in that course first. A 403 on publishing is expected for Student accounts.
+- **Sign-in works but a reload loses it:** your browser may block the cross-site refresh cookie. Use a browser profile that permits it for this test; private browsing may block it. Starting the frontend on localhost alone does not remove this requirement.
+
+### The refresh cookie across two sites
+
+GitHub Pages and the Studio domain are different sites. Refresh requires HTTPS WordPress and a `SameSite=None; Secure` HttpOnly refresh cookie. JWT Auth Pro chooses these attributes for HTTPS cross-site requests unless cookie constants override them. Browser third-party cookie blocking can still prevent restoration. See the [HTTP and HTTPS guide](https://jwt-auth-pro.juanma.codes/blog/frontend-wordpress-http-https/) and [cookie reference](https://jwt-auth-pro.juanma.codes/docs/cookies/) for deployment choices and overrides.
+
+The app stores the site address as `fieldnote.wpUrl` in localStorage and a cross-site login flag in sessionStorage. Neither is a token. Access tokens stay in JavaScript memory and refresh tokens in the HttpOnly cookie.
+
+## Develop the frontend against Studio
+
+**Required:** the working Studio site from the quick start, Node.js 22.12+ or a newer supported LTS release, npm and Git. Clone the full repository: the sibling `packages/wp-connect/` folder is required by the app's imports. Docker is not used in this path.
 
 ```bash
-cd courses-members-area
-npm install
+git clone https://github.com/juanma-wp/juanma-jwt-auth-pro-examples.git
+cd juanma-jwt-auth-pro-examples/courses-members-area
+npm ci
+npm run dev
+```
+
+Keep the terminal open and visit `http://localhost:5173`. In WordPress **Settings → JuanMa JWT Auth Pro → General Settings → CORS Allowed Origins**, add `http://localhost:5173` on its own line. Keep `https://juanma-wp.github.io` if you also use the published app. Connect the local app to your Studio site's HTTPS URL and use the same WordPress user credentials.
+
+`npm run dev` starts only the frontend. It does not create WordPress, install plugins, import content or seed users. An empty connection form is expected. Optionally copy `.env.example` to `.env.local` and set `VITE_WP_BASE_URL` to your Studio URL to prefill it. Port 5173 must be free; Vite uses `strictPort` and exits rather than silently switching ports. Stop Vite with Ctrl+C and stop WordPress separately in Studio.
+
+Localhost and `fieldnote.wp.local` are still different sites: the cross-site cookie requirements from the quick start apply here too.
+
+## Alternative: Docker and wp-env
+
+**Required:** Node.js 22.12+ or a newer supported LTS release, npm, Git, a running Docker engine and Bash. On Windows use a Bash-capable environment for the seed script. This creates a separate WordPress site; it does not use or change Studio. Ports 8888, 8889 and 5173 must be free. From `courses-members-area/`, after `npm ci`, run:
+
+```bash
 npm run demo
 ```
 
-- App: <http://localhost:5173>
-- WordPress: <http://localhost:8888>
-- wp-admin: <http://localhost:8888/wp-admin> (`admin` / `password`, the wp-env default, local only)
+This starts WordPress on `http://localhost:8888`, installs JWT Auth Pro 1.3.0 and Fieldnote, seeds courses and users, and starts the frontend on `http://localhost:5173` with that backend explicitly selected. Stop an existing frontend on 5173 first. If this browser remembers another backend, use the app's WordPress settings to connect to `http://localhost:8888`.
 
-Vite is pinned to port 5173 (`strictPort`) so the browser origin stays `http://localhost:5173`. If that port is taken, the dev server exits instead of moving to 5174 and missing the CORS allow-list.
+**Docker-only users:** Student `maya` / `studio-maya-demo`; Teacher `elena` / `studio-elena-demo`. They are created by the seed, never by Studio or the published frontend. The seed enrolls Maya in two courses and preserves passwords of existing users on later runs. The signing secret in `.wp-env.json` is a development placeholder.
 
-Stop WordPress with `npm run wp:stop`.
+Stop Vite with Ctrl+C, then run `npm run wp:stop` from this example folder. `wp:start`, `wp:seed` and the file-based mail log belong to this Docker path. Do not run `scripts/seed.sh` to configure Studio: it invokes Docker's `wp-env run cli`. The PHP and Playground runtimes of wp-env cannot run that command.
 
-| Command | What it does |
-| --- | --- |
-| `npm test` | Refresh locking, 401 retry, and claim parsing |
-| `npm run typecheck` | TypeScript |
-| `npm run wp:seed` | Run the WP-CLI seed again |
-| `npm run dev` | Frontend only, against `VITE_WP_BASE_URL` |
+The Docker app and WordPress use HTTP on different ports of localhost. They are cross-origin but same-site, so their cookie behavior differs from the HTTPS Studio domain.
 
-### Local demo accounts
+## Optional registration and password reset
 
-These passwords are created for this local site only. Do not reuse them anywhere else.
+The quick start creates users directly in WP Admin and needs no mail delivery. To test self-registration, in **Settings → General** enable **Anyone can register** and set **New User Default Role → Student**. Registration and password reset open WordPress's native `wp-login.php` pages. A working mail delivery or local mail capture setup is required to receive the password link.
 
-| Who | Username | Password | Role |
-| --- | --- | --- | --- |
-| Maya Chen, student (alumno) | `maya` | `studio-maya-demo` | `student` |
-| Elena Voss, teacher (profesor) | `elena` | `studio-elena-demo` | `teacher` |
+For Studio, configure and verify mail delivery or capture before testing those email flows. Installing Fieldnote or importing its sample XML does not install the Docker mail log. You can continue testing sign-in with a password set by an administrator.
 
-Maya is enrolled in Letterpress and Natural dye, and has marked the first letterpress lesson complete. Pricing a workshop is in the catalog. She is not enrolled, so its lesson bodies are empty in the API.
+For Docker, `wordpress/mu-plugins/fieldnote-dev-mail.php` is mounted by `.wp-env.json` and writes messages under `wordpress/mu-plugins/mail-log/` on your machine for local/development environments. It captures mail instead of delivering it; open the newest `.eml` for the password link.
 
-The seed is safe to run again. It does not reset a password that already exists. Changing a password in WordPress revokes that user's refresh sessions.
+After registration or a reset, return to Fieldnote and sign in there. WordPress may keep you on its own host. Its wp-admin cookie does not sign you in to the app.
+
+## Verify changes
+
+From `courses-members-area/`, run `npm test` and `npm run build`. These require Node and npm, not WordPress or Docker. From the repository root, `node scripts/build-pages.mjs` builds both published demos. Automated frontend checks do not prove Studio's desktop setup or email delivery works end to end.
 
 ## Roles
 
@@ -161,23 +219,9 @@ Local dev is HTTP on `localhost:5173` talking to HTTP on `localhost:8888`. Those
 - [JWT Auth Pro with WordPress Studio](https://jwt-auth-pro.juanma.codes/blog/jwt-auth-pro-with-wordpress-studio/)
 - [Modern JWT security best practices](https://jwt-auth-pro.juanma.codes/blog/modern-jwt-security-best-practices/)
 
-## WordPress Studio
+## Optional Studio Blueprint
 
-Launch in WordPress Studio: `studio create --blueprint https://raw.githubusercontent.com/juanma-wp/juanma-jwt-auth-pro-examples/main/courses-members-area/blueprint.json`
-
-Create an HTTP site on localhost. A `*.local` HTTPS site is a different site from `http://localhost:5173`.
-
-```bash
-studio create --name "Fieldnote" --path ./fieldnote-studio
-cd fieldnote-studio
-curl -L -o juanma-jwt-auth-pro.zip https://downloads.wordpress.org/plugin/juanma-jwt-auth-pro.1.3.0.zip
-studio wp plugin install ./juanma-jwt-auth-pro.zip --activate
-studio wp config set JMJAP_SECRET "replace-me-with-a-long-random-string-of-32-plus-characters"
-```
-
-Copy `wordpress/fieldnote-courses` into `wp-content/plugins` and `wordpress/mu-plugins/fieldnote-dev-mail.php` into `wp-content/mu-plugins`. Activate Fieldnote. Then run the same commands as `scripts/seed.sh`, with `studio wp` in place of `wp-env run cli wp`.
-
-Copy `.env.example` to `.env.local`, set `VITE_WP_BASE_URL` to the Studio URL, and run `npm run dev`.
+The repository's `blueprint.json` can automate plugin installation, the signing secret, CORS, registration settings and sample content. It does not create Maya or Elena. It installs JWT Auth Pro from the directory, which can differ from this guide's tested 1.3.0; use the manual pinned-plugin quick start when reproducing that version. Blueprint setup is an alternative to manual import, not an extra step on the same site. See [Studio Blueprints](https://wordpress.studio/docs/blueprints/). Configure HTTPS, trust the certificate and create your users as in the quick start. No CLI is required for the manual quick start.
 
 ## Limits
 

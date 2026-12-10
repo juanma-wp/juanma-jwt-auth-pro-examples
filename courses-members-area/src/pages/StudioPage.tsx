@@ -40,7 +40,7 @@ export default function StudioPage() {
     <div className="mx-auto max-w-2xl">
       <p className="text-sm font-semibold uppercase tracking-[0.18em] text-moss">Studio</p>
       <h1 className="mt-3 font-serif text-5xl">Add a course</h1>
-      <p className="mt-4 text-mute">This saves a course and its first lesson with the core REST API.</p>
+      <p className="mt-4 text-mute">This saves a course and its first lesson with the core REST API. Publishing requires a Teacher or Administrator account. “Studio” here is Fieldnote’s publishing form, separate from the WordPress Studio desktop app.</p>
       <form onSubmit={(event) => void onSubmit(event)} className="mt-8 space-y-4 rounded-3xl border border-line bg-card p-6 shadow-card">
         <label className="field">
           <span>Course title</span>

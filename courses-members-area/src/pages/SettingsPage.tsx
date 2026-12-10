@@ -35,6 +35,7 @@ export default function SettingsPage() {
   }
 
   const error = localError ?? site.error
+  const frontendOrigin = window.location.origin
 
   return (
     <div className="mx-auto max-w-xl">
@@ -43,18 +44,29 @@ export default function SettingsPage() {
       <p className="mt-4 text-mute">
         Enter the WordPress address. Only that address is saved in this browser. Sign-in tokens stay in memory.
       </p>
+      <section aria-label="Before connecting" className="mt-6 space-y-3 text-sm text-mute">
+        <p>First time? Follow the <a className="font-medium text-moss underline" href="https://jwt-auth-pro.juanma.codes/blog/build-a-course-platform-with-jwt-auth-pro/#quick-start" target="_blank" rel="noreferrer">WordPress Studio quick start</a>. The published app needs no Node.js or Docker.</p>
+        <ol className="list-decimal space-y-2 pl-5">
+          <li>Start a Studio site on this computer with a custom .local domain and HTTPS. Open it directly and trust its certificate.</li>
+          <li>Install and activate JuanMa JWT Auth Pro 1.3.0 and Fieldnote. In JWT Settings, generate and save a signing secret.</li>
+          <li>In Settings → JuanMa JWT Auth Pro → General Settings → CORS Allowed Origins, add this exact origin and save: <code className="break-all font-semibold text-ink">{frontendOrigin}</code></li>
+        </ol>
+        <p>Keep Studio running and allow local-network access if your browser asks. Import the sample courses using the guide, then sign in with a WordPress user from that site.</p>
+      </section>
       <form onSubmit={(event) => void onSubmit(event)} className="mt-8 space-y-4 rounded-3xl border border-line bg-card p-6 shadow-card">
         <label className="field">
           <span>Site URL</span>
           <input
             value={value}
             onChange={(event) => setValue(event.target.value)}
-            placeholder="https://example.com"
+            placeholder="https://fieldnote.wp.local"
+            aria-describedby="site-url-help"
             inputMode="url"
             autoComplete="url"
             required
           />
         </label>
+        <p id="site-url-help" className="text-sm text-mute">Enter your WordPress site root. Leave off /wp-admin and /wp-json/.</p>
         {connected && !error && (
           <p className="text-sm text-mute">
             Connected to {connected.url}. REST links are {connected.mode === 'plain' ? 'plain (?rest_route=)' : 'pretty (/wp-json/)'}.
@@ -70,7 +82,7 @@ export default function SettingsPage() {
         </button>
       </form>
       <p className="mt-6 text-sm leading-relaxed text-mute">
-        The site needs JuanMa JWT Auth Pro 1.3.0 and the Fieldnote plugin. On GitHub Pages the WordPress site must be HTTPS, and its CORS allow-list must include this page's origin with no path.
+        An existing WordPress site also works with both plugins, a signing secret, HTTPS and the origin above allowed in CORS. If sign-in works but a reload loses it, check whether your browser blocked the cross-site refresh cookie.
         {auth && (
           <>
             {' '}

@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Build a course platform with JWT Auth Pro | JuanMa JWT Auth Pro</title>
+<meta name="description" content="Build a React course platform with WordPress Studio: install both plugins, configure HTTPS and CORS, import courses, and test student enrollment and teacher publishing.">
+<meta name="author" content="Juanma Garrido">
+<meta name="theme-color" content="#FEFDF0">
+<meta name="theme-color" content="#0F1C2E" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Build a course platform with JWT Auth Pro">
+<meta property="og:description" content="Build a React course platform with WordPress Studio: install both plugins, configure HTTPS and CORS, import courses, and test student enrollment and teacher publishing.">
+<meta property="og:url" content="https://jwt-auth-pro.juanma.codes/blog/build-a-course-platform-with-jwt-auth-pro/">
+<meta property="og:image" content="https://jwt-auth-pro.juanma.codes/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://jwt-auth-pro.juanma.codes/blog/build-a-course-platform-with-jwt-auth-pro/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" media="(prefers-color-scheme: light)">
+<link rel="icon" href="/favicon-dark-32.png" type="image/png" sizes="32x32" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">
+<link rel="preload" href="/assets/fonts/JetBrainsMono.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/blog.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Build a course platform with JWT Auth Pro", "description": "Build a React course platform with WordPress Studio: install both plugins, configure HTTPS and CORS, import courses, and test student enrollment and teacher publishing.", "url": "https://jwt-auth-pro.juanma.codes/blog/build-a-course-platform-with-jwt-auth-pro/", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://jwt-auth-pro.juanma.codes/blog/build-a-course-platform-with-jwt-auth-pro/"}, "datePublished": "2026-12-09", "dateModified": "2026-12-10", "author": {"@type": "Person", "name": "Juanma Garrido", "url": "https://juanma.codes"}, "image": "https://jwt-auth-pro.juanma.codes/assets/og.png", "about": {"@type": "SoftwareApplication", "name": "JuanMa JWT Auth Pro", "softwareVersion": "1.3.0"}}</script>
+<script>
+/* Runs before first paint: marks that JavaScript is on, and applies the theme saved
+   by the header toggle so the page never flashes the other theme. */
+(function(){var d=document.documentElement;d.classList.add("js");try{var t=localStorage.getItem("jwt-theme");if(t==="light"||t==="dark")d.setAttribute("data-theme",t)}catch(e){}})();
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap header-row">
+    <a class="brand" href="/" aria-label="JuanMa JWT Auth Pro, home">
+      <img class="logo-on-light" src="/assets/logo-light.svg" alt="" width="34" height="38">
+      <img class="logo-on-dark" src="/assets/logo-dark.svg" alt="" width="34" height="38">
+      <span>JuanMa <b>JWT</b> Auth Pro</span>
+    </a>
+    <button type="button" class="theme-toggle" aria-pressed="false" aria-label="Switch to dark theme" title="Switch to dark theme">
+      <svg class="icon-moon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+      <svg class="icon-sun" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2.5v2.3M12 19.2v2.3M2.5 12h2.3M19.2 12h2.3M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav">
+      <svg class="icon-menu" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <svg class="icon-close" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <span class="sr-only">Menu</span>
+    </button>
+    <nav class="site-nav" id="site-nav" aria-label="Site">
+      <ul>
+        <li><a href="/#flow">Token flow</a></li>
+        <li><a href="/#quick-start">Quick start</a></li>
+        <li><a href="/#sessions">Sessions</a></li>
+        <li><a href="/#endpoints">Endpoints</a></li>
+        <li><a href="/docs/">Docs</a></li>
+        <li><a href="/blog/">Guides</a></li>
+        <li><a href="/#faq">FAQ</a></li>
+        <li class="nav-cta-item"><a class="btn btn-small" href="https://wordpress.org/plugins/juanma-jwt-auth-pro/">Get the plugin</a></li>
+      </ul>
+    </nav>
+    <a class="btn btn-small header-cta" href="https://wordpress.org/plugins/juanma-jwt-auth-pro/">Get the plugin</a>
+  </div>
+</header>
+
+<main id="main">
+
+  <section class="post-hero" aria-labelledby="post-title">
+    <div class="wrap">
+      <p class="crumbs"><a href="/">JuanMa JWT Auth Pro</a> / <a href="/blog/">Guides</a></p>
+      <h1 id="post-title">Build a course platform with JWT Auth Pro</h1>
+      <p class="post-byline"><time datetime="2026-12-09">9 December 2026</time><span class="sep" aria-hidden="true">·</span><span class="applies">Applies to <a href="https://github.com/juanma-wp/juanma-jwt-auth-pro/releases/tag/1.3.0">JuanMa JWT Auth Pro 1.3.0</a></span></p>
+      <p class="lead">Fieldnote is a small course platform with a React front end and WordPress as the back end. Students sign in with JWT Auth Pro 1.3.0, read lessons only for the courses they joined, and teachers publish through the same REST API.</p>
+      <ul class="post-meta" aria-label="Article details">
+      <li><a href="https://github.com/juanma-wp/juanma-jwt-auth-pro/releases/tag/1.3.0">JuanMa JWT Auth Pro 1.3.0</a></li>
+      <li>Quick start requires WordPress Studio</li>
+      <li><a href="https://github.com/juanma-wp/juanma-jwt-auth-pro-examples/tree/main/courses-members-area">Fieldnote source</a></li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="wrap post-wrap">
+    <nav class="toc" aria-label="On this page">
+      <p>On this page</p>
+      <ol><li><a href="#quick-start">Quick start</a></li><li><a href="#what">What you are building</a></li><li><a href="#architecture">The architecture</a></li><li><a href="#studio">Develop the frontend against Studio</a></li><li><a href="#run">Alternative: Docker and wp-env</a></li><li><a href="#optional-registration">Optional registration and password reset</a></li><li><a href="#verification">Verify changes</a></li><li><a href="#blueprint">Optional Studio Blueprint</a></li><li><a href="#roles">Roles and capabilities</a></li><li><a href="#protect">Protect the lesson content</a></li><li><a href="#account">Sign-up and password reset through wp-login.php</a></li><li><a href="#cors">The CORS allow-list since 1.3.0</a></li><li><a href="#limits">Limits</a></li></ol>
+    </nav>
+    <article class="post">
+<section>
+<h2 id="quick-start">Quick start</h2>
+<p><strong>Required: <a href="https://wordpress.studio/">WordPress Studio</a> installed on your computer.</strong> Use the <a href="https://juanma-wp.github.io/juanma-jwt-auth-pro-examples/courses-members-area/">published Fieldnote app</a> with a WordPress site running in Studio on the same computer. You need internet access for downloads and permission to add a local domain and trust its certificate. No Node.js, npm, Git, Docker, hosting plan or WordPress.com account is needed for this path.</p>
+<h3 id="1-create-a-studio-site-with-https">1. Create a Studio site with HTTPS</h3>
+<p>In Studio choose <strong>Add site → Blank site</strong>, name it <strong>Fieldnote</strong>, and open <strong>Advanced</strong>. Set <strong>Domain name</strong> to <code>fieldnote.wp.local</code> and enable <strong>HTTPS</strong>. Under <strong>WordPress credentials</strong>, set a username and password you can use in Fieldnote. Create the site and keep it running.</p>
+<p>Accept the system prompt to configure the local domain. Complete certificate trust using Studio's <strong>Show certificate</strong> or <strong>Trust certificate</strong> control. On macOS, follow the <a href="https://wordpress.studio/docs/ssl-in-studio/">certificate trust instructions</a>. This guide uses <code>fieldnote.wp.local</code> as a sample local domain; substitute the one you chose throughout.</p>
+<p><strong>Check:</strong> open <code>https://fieldnote.wp.local</code> directly in this browser without a certificate warning. Open <strong>WP Admin</strong> from Studio. Studio's automatic admin login does not supply a password for Fieldnote: if necessary, set one in <strong>Users → Profile</strong> and save it.</p>
+<h3 id="2-install-both-plugins-and-configure-jwt">2. Install both plugins and configure JWT</h3>
+<p>Download the installable <a href="https://downloads.wordpress.org/plugin/juanma-jwt-auth-pro.1.3.0.zip">JWT Auth Pro 1.3.0 zip</a> and <a href="https://juanma-wp.github.io/juanma-jwt-auth-pro-examples/courses-members-area/fieldnote-courses.zip">Fieldnote plugin zip</a>. In this site's WP Admin, use <strong>Plugins → Add New Plugin → Upload Plugin</strong> for each zip and activate both. The GitHub source-code zip is not the installable plugin. Fieldnote activation creates the Student and Teacher roles and the course and lesson post types.</p>
+<p>In <strong>Settings → JuanMa JWT Auth Pro → JWT Settings</strong>, choose <strong>Generate New Secret</strong>, then <strong>Save Changes</strong>. Keep the secret in WordPress. If <code>JMJAP_SECRET</code> is already configured in <code>wp-config.php</code>, it takes precedence over this saved value.</p>
+<p>In <strong>General Settings → CORS Allowed Origins</strong>, add the following origin and save. Enable the CORS switch if your version shows one:</p>
+<div class="term"><pre><code class="language-text">https://juanma-wp.github.io
+</code></pre></div>
+<p>Use the origin only: no trailing slash and no demo path. CORS permission and cookie permission are separate browser requirements.</p>
+<p><strong>Check:</strong> both plugins are active, a signing secret is configured, and the saved CORS list contains the origin above.</p>
+<h3 id="3-import-courses-and-create-your-student">3. Import courses and create your student</h3>
+<p>Download <a href="https://raw.githubusercontent.com/juanma-wp/juanma-jwt-auth-pro-examples/main/courses-members-area/wordpress/fieldnote-courses/sample/fieldnote-sample.xml">fieldnote-sample.xml</a> using your browser's <strong>Save link as</strong> if it displays XML. In WP Admin choose <strong>Tools → Import → WordPress</strong>; install and run the importer if prompted, upload the XML and assign its content to your existing administrator. Keep Fieldnote active during the import so WordPress recognizes the course and lesson post types. Run the import once on this fresh site; it supplies three sample courses and their lessons, not demo users or enrollments.</p>
+<p>In <strong>Users → Add New User</strong>, create a user with the <strong>Student</strong> role and a password you know. For the first test, create the user here rather than relying on a registration email. Keep your administrator account for site configuration and publishing.</p>
+<p><strong>Check:</strong> the WordPress <strong>Courses</strong> and <strong>Lessons</strong> lists contain the imported content, and the new user has the Student role. The <code>maya</code> and <code>elena</code> accounts are created only by the optional Docker seed; they do not exist on this Studio site.</p>
+<h3 id="4-connect-and-test-the-student-journey">4. Connect and test the student journey</h3>
+<p>On this same computer, open the <a href="https://juanma-wp.github.io/juanma-jwt-auth-pro-examples/courses-members-area/">published Fieldnote app</a>. Enter <code>https://fieldnote.wp.local</code> on <strong>Connect a site</strong>. Use the WordPress site root, leaving off <code>/wp-admin</code> and <code>/wp-json/</code>. Allow local-network access if the browser asks for it.</p>
+<p>Browse the catalog while signed out. Open a course and lesson: the title and excerpt are public; the lesson body is withheld. Sign in with the <strong>Student</strong> credentials from step 3. Open a course, choose <strong>Enroll</strong>, open a lesson and mark it complete. Open <strong>Account</strong> to check progress.</p>
+<p><strong>Check:</strong> the enrolled student can read the lesson body and save progress. A new student starts with no enrollments. This example lets any student enroll in any published course; it has no payment or invitation check.</p>
+<p>To test publishing, sign out and sign in with your Studio administrator, or create a separate <strong>Teacher</strong> user in WP Admin. Open <strong>Studio</strong> in Fieldnote and publish a course and its first lesson. <strong>Studio</strong> in the app is its publishing screen; <strong>WordPress Studio</strong> is the desktop application running WordPress. A Student who submits the publishing form receives WordPress's expected <strong>403</strong>.</p>
+<h3 id="if-a-step-does-not-work">If a step does not work</h3>
+<ul>
+<li><strong>Site URL does not open directly:</strong> start the site in Studio, check its custom domain and HTTPS, and finish certificate trust.</li>
+<li><strong>Connect fails:</strong> check both active plugins, the exact CORS origin and local-network permission. A URL that ends in <code>/wp-admin</code> or <code>/wp-json/</code> is not the site root.</li>
+<li><strong>Sign-in fails:</strong> use a WordPress user on this site with a known password. Set a password in WP Admin if Studio logged you in automatically. Check the signing secret if the error concerns configuration.</li>
+<li><strong>The catalog is empty:</strong> activate Fieldnote before importing the XML and check that Courses and Lessons exist in WP Admin. Connecting alone does not seed a site.</li>
+<li><strong>A student sees no lesson body:</strong> enroll in that course first. A 403 on publishing is expected for Student accounts.</li>
+<li><strong>Sign-in works but a reload loses it:</strong> your browser may block the cross-site refresh cookie. Use a browser profile that permits it for this test; private browsing may block it. Starting the frontend on localhost alone does not remove this requirement.</li>
+</ul>
+<h3 id="quick-cookie">The refresh cookie across two sites</h3>
+<p>GitHub Pages and the Studio domain are different sites. Refresh requires HTTPS WordPress and a <code>SameSite=None; Secure</code> HttpOnly refresh cookie. JWT Auth Pro chooses these attributes for HTTPS cross-site requests unless cookie constants override them. Browser third-party cookie blocking can still prevent restoration. See the <a href="https://jwt-auth-pro.juanma.codes/blog/frontend-wordpress-http-https/">HTTP and HTTPS guide</a> and <a href="https://jwt-auth-pro.juanma.codes/docs/cookies/">cookie reference</a> for deployment choices and overrides.</p>
+<p>The app stores the site address as <code>fieldnote.wpUrl</code> in localStorage and a cross-site login flag in sessionStorage. Neither is a token. Access tokens stay in JavaScript memory and refresh tokens in the HttpOnly cookie.</p>
+<figure class="shot">
+<img src="/assets/blog/build-a-course-platform-with-jwt-auth-pro/connect-site.png" width="1280" height="800" alt="The published Fieldnote app on GitHub Pages: a Connect a site screen with a Site URL field and a Connect button. The text says only that address is saved in this browser and that sign-in tokens stay in memory, and that on GitHub Pages the WordPress site must be HTTPS and its CORS allow-list must include this page's origin." loading="lazy">
+<figcaption>The first screen of the published demo. You enter the address of your WordPress site.</figcaption>
+</figure>
+</section>
+
+<section>
+<h2 id="what">What you are building</h2>
+<p>Fieldnote is a members' studio for short practical courses. The catalog is public. A student signs in to see which courses they joined, opens a lesson, marks it complete and edits their profile. A teacher publishes courses and lessons. The front end is a React and Vite single-page app. WordPress stores the users, the courses, the lessons and the progress, and it answers only through the REST API. The code is in the <a href="https://github.com/juanma-wp/juanma-jwt-auth-pro-examples/tree/main/courses-members-area"><code>courses-members-area</code></a> folder of the examples repository.</p>
+<figure class="shot">
+<img src="/assets/blog/build-a-course-platform-with-jwt-auth-pro/catalog-signed-out.png" width="1280" height="800" alt="The Fieldnote catalog for a signed-out visitor: three course cards (Letterpress for small studios, Natural dye from garden to cloth, Pricing a workshop) with their lesson counts and a Sign in button." loading="lazy">
+<figcaption>The catalog as a visitor sees it. Titles and summaries are public.</figcaption>
+</figure>
+<figure class="shot">
+<img src="/assets/blog/build-a-course-platform-with-jwt-auth-pro/catalog-student.png" width="1280" height="800" alt="The Fieldnote catalog for a signed-in student, Maya Chen: Letterpress shows 1 of 3 lessons complete at 33 percent, Natural dye shows 0 of 3, Pricing a workshop shows no enrollment." loading="lazy">
+<figcaption>The same catalog for a student enrolled in two of the three courses, with her progress.</figcaption>
+</figure>
+<p>The app has seven <a href="https://github.com/juanma-wp/juanma-jwt-auth-pro-examples/blob/main/courses-members-area/src/App.tsx#L45-L68">routes</a>: the catalog, sign-in, the connection <em>Settings</em>, a course, a lesson, <em>Account</em> and <em>Studio</em> (the teacher's form to add a course). It uses a <a href="https://github.com/juanma-wp/juanma-jwt-auth-pro-examples/blob/main/courses-members-area/src/main.tsx#L13-L22">hash router</a>, so an address looks like <code>/#/login</code> and works on a static host such as GitHub Pages. The first screen asks for the address of a WordPress site. The optional Docker demo seeds two accounts, <code>maya</code> (a student) and <code>elena</code> (a teacher); their demo passwords are in the <a href="https://github.com/juanma-wp/juanma-jwt-auth-pro-examples/blob/main/courses-members-area/README.md#local-demo-accounts">README</a>.</p>
+<p>The plugin does the sign-in and the sessions. Everything else is WordPress as it ships, plus one small plugin, <a href="https://github.com/juanma-wp/juanma-jwt-auth-pro-examples/blob/main/courses-members-area/wordpress/fieldnote-courses/fieldnote-courses.php"><code>fieldnote-courses.php</code></a> (527 lines), that registers the roles, the post types and two routes, and a development-only <a href="https://github.com/juanma-wp/juanma-jwt-auth-pro-examples/blob/main/courses-members-area/wordpress/mu-plugins/fieldnote-dev-mail.php">mail log</a> of 77 lines.</p>
+</section>
+
+<section>
+<h2 id="architecture">The architecture</h2>
+<p>There are two tokens with two jobs. The values below are the 1.3.0 defaults.</p>
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Token</th><th>Lifetime</th><th>Where the app keeps it</th><th>What sends it</th></tr></thead>
+<tbody>
+<tr><td>Access token (a JWT)</td><td><a href="https://github.com/juanma-wp/juanma-jwt-auth-pro/blob/1.3.0/plugin/juanma-jwt-auth-pro/includes/class-auth-jwt.php#L665-L670">1 hour</a> unless <code>JMJAP_ACCESS_TTL</code> is set</td><td>JavaScript memory only. Neither token is stored in <code>localStorage</code> or <code>sessionStorage</code>.</td><td><code>Authorization: [redacted] on REST requests, as in <a href="https://www.rfc-editor.org/rfc/rfc6750.html#section-2.1">RFC 6750, Section 2.1</a></td></tr>
+<tr><td>Refresh token (opaque)</td><td><a href="https://github.com/juanma-wp/juanma-jwt-auth-pro/blob/1.3.0/plugin/juanma-jwt-auth-pro/includes/class-auth-jwt.php#L679-L684">30 days</a> unless <code>JMJAP_REFRESH_TTL</code> is set</td><td>The <a href="https://github.com/juanma-wp/juanma-jwt-auth-pro/blob/1.3.0/plugin/juanma-jwt-auth-pro/includes/class-auth-jwt.php#L41"><code>wp_jwt_refresh_token</code></a> cookie, <a href="https://github.com/juanma-wp/juanma-jwt-auth-pro/blob/1.3.0/plugin/juanma-jwt-auth-pro/includes/class-jwt-cookie-config.php#L105"><code>HttpOnly</code></a></td><td>The browser, on <code>POST /wp-json/jwt/v1/refresh</code></td></tr>
+</tbody></table></div>
+<h3 id="why-memory">Why the access token stays in memory and the refresh token in a cookie</h3>
+<p>The <a href="https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html#the-localstorage-api">OWASP Session Management Cheat Sheet</a> says not to store JWTs or refresh tokens in <code>localStorage</code> or <code>sessionStorage</code>, and <a href="https://www.rfc-editor.org/rfc/rfc10017.html#section-8.5">RFC 10017, Section 8.5</a>, says <code>localStorage</code> "does not protect against unauthorized access from malicious JavaScript". So the app keeps the access token in a variable that disappears on reload, and the refresh token sits in an <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie#httponly"><code>HttpOnly</code></a> cookie that page scripts cannot read. Short lifetimes limit how long a leaked access token is useful. <a href="/blog/modern-jwt-security-best-practices/">Modern JWT security best practices in WordPress</a> explains each practice, the standard behind it and what <code>HttpOnly</code> does not protect against (<a href="/blog/modern-jwt-security-best-practices/#httponly">the cookie section</a>).</p>
+<h3 id="flow">How a session runs</h3>
+<ol>
+<li><strong>Sign in.</strong> <a href="https://github.com/juanma-wp/juanma-jwt-auth-pro-examples/blob/main/courses-members-area/src/lib/auth-api.ts#L57-L63"><code>POST /wp-json/jwt/v1/token</code></a> with the username and password and <code>credentials: 'include'</code>. The access token comes back in <code>data.access_token</code>. The refresh cookie comes back as a <code>Set-Cookie</code> header.</li>
+<li><strong>Call the API.</strong> A <a href="https://github.com/juanma-wp/juanma-jwt-auth-pro-examples/blob/main/courses-members-area/src/lib/http.ts#L41-L49"><code>beforeRequest</code> hook</a> adds the Bearer header to each request.</li>
+<li><strong>Reload the page.</strong> The memory is empty, so the app <a href="https://github.com/juanma-wp/juanma-jwt-auth-pro-examples/blob/main/courses-members-area/src/lib/session.ts#L61-L82">asks for a new access token</a> with the cookie and then calls <code>GET /wp-json/jwt/v1/verify</code> to learn who the user is. No password is needed again if the browser kept and sends the refresh cookie.</li>
+<li><strong>Sign out.</strong> <a href="https://github.com/juanma-wp/juanma-jwt-auth-pro-examples/blob/main/courses-members-area/src/lib/auth-api.ts#L96-L102"><code>POST /wp-json/jwt/v1/logout</code></a> revokes the refresh token and deletes the cookie.</li>
+</ol>
+<p>The app uses the four authentication routes the plugin registers under <code>jwt/v1</code>: <a href="https://github.com/juanma-wp/juanma-jwt-auth-pro/blob/1.3.0/plugin/juanma-jwt-auth-pro/includes/class-auth-jwt.php#L76-L125"><code>token</code>, <code>refresh</code>, <code>logout</code> and <code>verify</code></a>. The refresh call is a POST that sends only the cookie:[redacted]
+<div class="term">
+  <div class="term-bar"><span class="title">courses-members-area/src/lib/auth-api.ts L72-L77</span><button class="copy" type="button" data-copy="refresh-code">Copy</button></div>
+<pre id="refresh-code">export async function refreshRequest(): Promise&lt;TokenBundle&gt; {
+  const response = await fetch(endpoint('/jwt/v1/refresh'), {
+    method: 'POST',
+    credentials: 'include',
+    headers: { Accept: 'application/json' },
+  })</pre>
+</div>
+<h3 id="retry">One 401, one retry, one refresh</h3>
+<p>An access token that expires between two requests makes the API answer 401. The HTTP client catches that response and <a href="https://github.com/juanma-wp/juanma-jwt-auth-pro-examples/blob/main/courses-members-area/src/lib/http.ts#L50-L65">retries the request once</a> with a new token:[redacted]
+<div class="term">
+  <div class="term-bar"><span class="title">courses-members-area/src/lib/http.ts L50-L65</span><button class="copy" type="button" data-copy="retry-code">Copy</button></div>
+<pre id="retry-code">afterResponse: [
+  async (request: Request, _options: unknown, response: Response) =&gt; {
+    if (response.status !== 401) return
+    if (request.headers.get(RETRY_HEADER) === '1') return
+    if (isAuthCall(request.url)) return
+    if (!options.auth.getAccessToken()) return
+    if (options.debug) console.info('[fieldnote] 401, refreshing once', request.url)
+    try {
+      const next = await options.auth.refresh()
+      request.headers.set('Authorization', `Bearer ${next}`)
+      request.headers.set(RETRY_HEADER, '1')
+      return ky(request, { credentials: 'include', retry: { limit: 0 }, fetch: options.fetch })
+    } catch (error) {
+      if (options.debug) console.info('[fieldnote] refresh after 401 failed', error)
+    }
+  },</pre>
+</div>
+<p>A page often fires several requests at once, and every one of them can get a 401 together. That matters because <a href="https://github.com/juanma-wp/juanma-jwt-auth-pro/blob/1.3.0/plugin/juanma-jwt-auth-pro/includes/class-auth-jwt.php#L288-L294">refresh token rotation is on by default</a>: each refresh revokes the cookie it was given. Two refreshes with the same cookie would make the second fail. The app therefore keeps <a href="https://github.com/juanma-wp/juanma-jwt-auth-pro-examples/blob/main/courses-members-area/src/lib/coordinator.ts#L152-L160">one refresh in flight</a> and lets every waiting request share it. Across browser tabs it takes a <a href="https://developer.mozilla.org/en-US/docs/Web/API/Web_Locks_API">Web Lock</a> and passes the new token to the other tabs over a <a href="https://developer.mozilla.org/en-US/docs/Web/API/BroadcastChannel"><code>BroadcastChannel</code></a>, so a second tab does not present a cookie that was just rotated:</p>
+<div class="term">
+  <div class="term-bar"><span class="title">courses-members-area/src/lib/coordinator.ts L137-L160</span><button class="copy" type="button" data-copy="lock-code">Copy</button></div>
+<pre id="lock-code">async function runRefresh(seen: number): Promise&lt;string&gt; {
+  const exec = async (): Promise&lt;string&gt; =&gt; {
+    if (version !== seen &amp;&amp; token &amp;&amp; token.expiresAt - now() &gt; 15_000) {
+      log('refresh skipped; another tab already rotated the cookie')
+      return token.accessToken
+    }
+    const bundle = await options.refresh()
+    adopt(bundle, true)
+    log('refresh stored a new access token')
+    return bundle.accessToken
+  }
+  if (options.locks) return options.locks.request(REFRESH_LOCK, exec)
+  return exec()
+}
+
+function refresh(): Promise&lt;string&gt; {
+  if (!inflight) {
+    const seen = version
+    inflight = runRefresh(seen).finally(() =&gt; {
+      inflight = null
+    })
+  }
+  return inflight
+}</pre>
+</div>
+<p>The <a href="https://github.com/juanma-wp/juanma-jwt-auth-pro-examples/blob/main/courses-members-area/tests/client.test.ts">tests</a> cover the shared refresh, the single retry and the claim parsing. The current review passes 21 tests with Vitest, including connection and startup checks.</p>
+<p class="doc-link">In the docs: <a href="/docs/endpoints/#token">Login reference</a> · <a href="/docs/endpoints/#refresh">Refresh reference</a> · <a href="/docs/endpoints/#verify">Verify reference</a> · <a href="/docs/endpoints/#logout">Logout reference</a> · <a href="/docs/refresh-tokens-and-rotation/#rotation">Rotation</a></p>
+</section>
+
+<section>
+<h2 id="studio">Develop the frontend against Studio</h2>
+<p><strong>Required:</strong> the working Studio site from the quick start, Node.js 22.12+ or a newer supported LTS release, npm and Git. Clone the full repository: the sibling <code>packages/wp-connect/</code> folder is required by the app's imports. Docker is not used in this path.</p>
+<div class="term"><pre><code class="language-bash">git clone https://github.com/juanma-wp/juanma-jwt-auth-pro-examples.git
+cd juanma-jwt-auth-pro-examples/courses-members-area
+npm ci
+npm run dev
+</code></pre></div>
+<p>Keep the terminal open and visit <code>http://localhost:5173</code>. In WordPress <strong>Settings → JuanMa JWT Auth Pro → General Settings → CORS Allowed Origins</strong>, add <code>http://localhost:5173</code> on its own line. Keep <code>https://juanma-wp.github.io</code> if you also use the published app. Connect the local app to your Studio site's HTTPS URL and use the same WordPress user credentials.</p>
+<p><code>npm run dev</code> starts only the frontend. It does not create WordPress, install plugins, import content or seed users. An empty connection form is expected. Optionally copy <code>.env.example</code> to <code>.env.local</code> and set <code>VITE_WP_BASE_URL</code> to your Studio URL to prefill it. Port 5173 must be free; Vite uses <code>strictPort</code> and exits rather than silently switching ports. Stop Vite with Ctrl+C and stop WordPress separately in Studio.</p>
+<p>Localhost and <code>fieldnote.wp.local</code> are still different sites: the cross-site cookie requirements from the quick start apply here too.</p>
+</section>
+<section>
+<h2 id="run">Alternative: Docker and wp-env</h2>
+<p><strong>Required:</strong> Node.js 22.12+ or a newer supported LTS release, npm, Git, a running Docker engine and Bash. On Windows use a Bash-capable environment for the seed script. This creates a separate WordPress site; it does not use or change Studio. Ports 8888, 8889 and 5173 must be free. From <code>courses-members-area/</code>, after <code>npm ci</code>, run:</p>
+<div class="term"><pre><code class="language-bash">npm run demo
+</code></pre></div>
+<p>This starts WordPress on <code>http://localhost:8888</code>, installs JWT Auth Pro 1.3.0 and Fieldnote, seeds courses and users, and starts the frontend on <code>http://localhost:5173</code> with that backend explicitly selected. Stop an existing frontend on 5173 first. If this browser remembers another backend, use the app's WordPress settings to connect to <code>http://localhost:8888</code>.</p>
+<p><strong>Docker-only users:</strong> Student <code>maya</code> / <code>studio-maya-demo</code>; Teacher <code>elena</code> / <code>studio-elena-demo</code>. They are created by the seed, never by Studio or the published frontend. The seed enrolls Maya in two courses and preserves passwords of existing users on later runs. The signing secret in <code>.wp-env.json</code> is a development placeholder.</p>
+<p>Stop Vite with Ctrl+C, then run <code>npm run wp:stop</code> from this example folder. <code>wp:start</code>, <code>wp:seed</code> and the file-based mail log belong to this Docker path. Do not run <code>scripts/seed.sh</code> to configure Studio: it invokes Docker's <code>wp-env run cli</code>. The PHP and Playground runtimes of wp-env cannot run that command.</p>
+<p>The Docker app and WordPress use HTTP on different ports of localhost. They are cross-origin but same-site, so their cookie behavior differs from the HTTPS Studio domain.</p>
+</section>
+<section>
+<h2 id="optional-registration">Optional registration and password reset</h2>
+<p>The quick start creates users directly in WP Admin and needs no mail delivery. To test self-registration, in <strong>Settings → General</strong> enable <strong>Anyone can register</strong> and set <strong>New User Default Role → Student</strong>. Registration and password reset open WordPress's native <code>wp-login.php</code> pages. A working mail delivery or local mail capture setup is required to receive the password link.</p>
+<p>For Studio, configure and verify mail delivery or capture before testing those email flows. Installing Fieldnote or importing its sample XML does not install the Docker mail log. You can continue testing sign-in with a password set by an administrator.</p>
+<p>For Docker, <code>wordpress/mu-plugins/fieldnote-dev-mail.php</code> is mounted by <code>.wp-env.json</code> and writes messages under <code>wordpress/mu-plugins/mail-log/</code> on your machine for local/development environments. It captures mail instead of delivering it; open the newest <code>.eml</code> for the password link.</p>
+<p>After registration or a reset, return to Fieldnote and sign in there. WordPress may keep you on its own host. Its wp-admin cookie does not sign you in to the app.</p>
+</section>
+<section>
+<h2 id="verification">Verify changes</h2>
+<p>From <code>courses-members-area/</code>, run <code>npm test</code> and <code>npm run build</code>. These require Node and npm, not WordPress or Docker. From the repository root, <code>node scripts/build-pages.mjs</code> builds both published demos. Automated frontend checks do not prove Studio's desktop setup or email delivery works end to end.</p>
+</section>
+
+<section><h2 id="blueprint">Optional Studio Blueprint</h2><p>The <a href="https://github.com/juanma-wp/juanma-jwt-auth-pro-examples/blob/main/courses-members-area/blueprint.json">repository Blueprint</a> automates plugin installation, the signing secret, CORS, registration settings and sample content. Use it instead of the manual installation and import on a fresh site, not in addition to those steps. It does not create Maya, Elena or enrollments. It installs JWT Auth Pro from the directory, which can differ from the 1.3.0 zip used in this guide. For a reproducible 1.3.0 setup, use the manual quick start above.</p><p>Follow the <a href="https://wordpress.studio/docs/blueprints/">official Studio import instructions</a>, then configure HTTPS, trust the certificate and create your student as in the quick start. No CLI is required. Sharing a Studio preview is a separate optional workflow; see <a href="https://wordpress.studio/docs/preview-sites/">Studio preview documentation</a> for its account requirements and current limits.</p></section>
+
+<section>
+<h2 id="roles">Roles and capabilities</h2>
+<p>WordPress has no Teacher or Student role, so the example plugin <a href="https://github.com/juanma-wp/juanma-jwt-auth-pro-examples/blob/main/courses-members-area/wordpress/fieldnote-courses/fieldnote-courses.php#L101-L112">adds them</a> with <a href="https://developer.wordpress.org/reference/functions/add_role/"><code>add_role()</code></a> and gives each its own capabilities. Administrators receive the teacher's capabilities too.</p>
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Role</th><th>Slug</th><th>Capabilities</th></tr></thead>
+<tbody>
+<tr><td>Student</td><td><code>student</code></td><td><a href="https://github.com/juanma-wp/juanma-jwt-auth-pro-examples/blob/main/courses-members-area/wordpress/fieldnote-courses/fieldnote-courses.php#L30-L34"><code>read</code>, <code>read_fieldnote_lessons</code>, <code>track_fieldnote_progress</code></a></td></tr>
+<tr><td>Teacher</td><td><code>teacher</code></td><td>The same three, plus the <a href="https://github.com/juanma-wp/juanma-jwt-auth-pro-examples/blob/main/courses-members-area/wordpress/fieldnote-courses/fieldnote-courses.php#L36-L61">create, edit, publish and delete capabilities</a> for courses and lessons</td></tr>
+</tbody></table></div>
+<p>The two post types are <code>fieldnote_course</code>, served at <code>/wp/v2/courses</code>, and <code>fieldnote_lesson</code>, served at <code>/wp/v2/lessons</code>. A lesson is a child of its course through the post's parent. Both are registered with <a href="https://developer.wordpress.org/reference/functions/register_post_type/"><code>register_post_type()</code></a>, using its own <code>capability_type</code> and <code>map_meta_cap</code>, and with <code>show_in_rest</code> so that WordPress core's REST controller serves them:</p>
+<div class="term">
+  <div class="term-bar"><span class="title">courses-members-area/wordpress/fieldnote-courses/fieldnote-courses.php L159-L181</span><button class="copy" type="button" data-copy="cpt-code">Copy</button></div>
+<pre id="cpt-code">register_post_type(
+    'fieldnote_lesson',
+    array(
+        'labels'              =&gt; array(
+            'name'          =&gt; __( 'Lessons', 'fieldnote' ),
+            'singular_name' =&gt; __( 'Lesson', 'fieldnote' ),
+        ),
+        'public'              =&gt; true,
+        'show_ui'             =&gt; true,
+        'show_in_rest'        =&gt; true,
+        'rest_base'           =&gt; 'lessons',
+        'hierarchical'        =&gt; true,
+        'capability_type'     =&gt; array( 'fieldnote_lesson', 'fieldnote_lessons' ),
+        'map_meta_cap'        =&gt; true,
+        'capabilities'        =&gt; array(
+            'create_posts'  =&gt; 'publish_fieldnote_lessons',
+            'publish_posts' =&gt; 'publish_fieldnote_lessons',
+        ),
+        'supports'            =&gt; array( 'title', 'editor', 'excerpt', 'author', 'page-attributes', 'custom-fields' ),
+        'menu_icon'           =&gt; 'dashicons-media-text',
+        'exclude_from_search' =&gt; true,
+    )
+);</pre>
+</div>
+<p>Because the capability names are specific to these post types, the REST controller can decide who may create, edit or delete a course without any route of ours. <a href="https://developer.wordpress.org/reference/functions/map_meta_cap/"><code>map_meta_cap()</code></a> turns a request such as "edit this lesson" into the primitive capabilities the role must hold.</p>
+<h3 id="403">A student cannot publish a course</h3>
+<p>The Studio page in the app posts to <code>/wp/v2/courses</code>. When a student does it, core's REST controller <a href="https://github.com/WordPress/wordpress-develop/blob/7.2.0/src/wp-includes/rest-api/endpoints/class-wp-rest-posts-controller.php#L713-L719">checks the <code>create_posts</code> capability</a> of the post type, which the example <a href="https://github.com/juanma-wp/juanma-jwt-auth-pro-examples/blob/main/courses-members-area/wordpress/fieldnote-courses/fieldnote-courses.php#L150-L152">maps to <code>create_fieldnote_courses</code></a>, and returns <code>rest_cannot_create</code>. The status is <a href="https://github.com/WordPress/wordpress-develop/blob/7.2.0/src/wp-includes/rest-api.php#L1558-L1560">403 for a signed-in user</a>. The example has no code for this refusal.</p>
+<figure class="shot">
+<img src="/assets/blog/build-a-course-platform-with-jwt-auth-pro/student-403.png" width="1280" height="1168" alt="The Add a course form in Fieldnote, signed in as the student Maya Chen, filled in with a test course. A red message under the form reads: 403 Sorry, you are not allowed to create posts as this user." loading="lazy">
+<figcaption>A student submits the Studio form. WordPress answers 403 <code>rest_cannot_create</code>.</figcaption>
+</figure>
+<p>Core's message says "posts" because that is the text of the controller WordPress uses for every post type, including custom ones.</p>
+</section>
+
+<section>
+<h2 id="protect">Protect the lesson content</h2>
+<p>Core's REST controller <a href="https://github.com/WordPress/wordpress-develop/blob/7.2.0/src/wp-includes/rest-api/endpoints/class-wp-rest-posts-controller.php#L1789">lets everyone read a published post</a>. A lesson has to be published so that its title and excerpt can show in the catalog, so the example removes the body from the response unless the reader may see it. It does that in a filter on <a href="https://developer.wordpress.org/reference/hooks/rest_prepare_this-post_type/"><code>rest_prepare_{post_type}</code></a>, here <code>rest_prepare_fieldnote_lesson</code>, which runs <a href="https://github.com/WordPress/wordpress-develop/blob/7.2.0/src/wp-includes/rest-api/endpoints/class-wp-rest-posts-controller.php#L2197">for every item the controller returns</a>:</p>
+<div class="term">
+  <div class="term-bar"><span class="title">courses-members-area/wordpress/fieldnote-courses/fieldnote-courses.php L344-L359</span><button class="copy" type="button" data-copy="prepare-code">Copy</button></div>
+<pre id="prepare-code">function fieldnote_prepare_lesson( WP_REST_Response $response, WP_Post $post ): WP_REST_Response {
+    if ( fieldnote_can_read_lesson( (int) $post-&gt;ID, get_current_user_id() ) ) {
+        return $response;
+    }
+    $data = $response-&gt;get_data();
+    $data['content'] = array(
+        'rendered'  =&gt; '',
+        'protected' =&gt; true,
+    );
+    if ( isset( $data['excerpt'] ) &amp;&amp; is_array( $data['excerpt'] ) ) {
+        $data['excerpt']['rendered'] = $post-&gt;post_excerpt ? wpautop( $post-&gt;post_excerpt ) : '';
+    }
+    $response-&gt;set_data( $data );
+    return $response;
+}
+add_filter( 'rest_prepare_fieldnote_lesson', 'fieldnote_prepare_lesson', 10, 2 );</pre>
+</div>
+<p>A reader may see the body if they teach or if they are enrolled in the lesson's course. This <a href="https://github.com/juanma-wp/juanma-jwt-auth-pro-examples/blob/main/courses-members-area/wordpress/fieldnote-courses/fieldnote-courses.php#L300-L313">function decides</a>:</p>
+<div class="term">
+  <div class="term-bar"><span class="title">courses-members-area/wordpress/fieldnote-courses/fieldnote-courses.php L300-L313</span><button class="copy" type="button" data-copy="canread-code">Copy</button></div>
+<pre id="canread-code">function fieldnote_can_read_lesson( int $lesson_id, int $user_id ): bool {
+    $lesson = get_post( $lesson_id );
+    if ( ! $lesson || 'fieldnote_lesson' !== $lesson-&gt;post_type || 'publish' !== $lesson-&gt;post_status ) {
+        return false;
+    }
+    if ( user_can( $user_id, 'edit_fieldnote_lessons' ) ) {
+        return true;
+    }
+    if ( ! user_can( $user_id, 'read_fieldnote_lessons' ) ) {
+        return false;
+    }
+    $course_id = (int) $lesson-&gt;post_parent;
+    return in_array( $course_id, fieldnote_user_ids( $user_id, 'fieldnote_enrolled_courses' ), true );
+}</pre>
+</div>
+<p>The lesson response also carries a <a href="https://github.com/juanma-wp/juanma-jwt-auth-pro-examples/blob/main/courses-members-area/wordpress/fieldnote-courses/fieldnote-courses.php#L319-L335"><code>fieldnote_can_read</code> field</a>, so the app can show "Lesson text withheld" without guessing from an empty string. A signed-out visitor, and a student who has not joined the course, get the title, the duration and the excerpt, and nothing else.</p>
+<figure class="shot">
+<img src="/assets/blog/build-a-course-platform-with-jwt-auth-pro/lesson-withheld.png" width="1280" height="620" alt="A Fieldnote lesson page for a signed-out visitor. Under the title Setting type and locking the form, a card headed Lesson text withheld says that WordPress would send this published lesson to anyone and that Fieldnote removes the body unless you are enrolled in the course or you teach, with a Sign in button." loading="lazy">
+<figcaption>A visitor who is not signed in opens a lesson.</figcaption>
+</figure>
+<h3 id="enrollment">Enrollment and progress</h3>
+<p>Which courses a user joined, and which lessons they finished, are two lists of IDs saved as user meta. They are <a href="https://github.com/juanma-wp/juanma-jwt-auth-pro-examples/blob/main/courses-members-area/wordpress/fieldnote-courses/fieldnote-courses.php#L223-L245">registered with <code>register_meta()</code></a>, which makes them part of <code>GET /wp-json/wp/v2/users/me?context=edit</code>, and only the user themselves, or someone who can <code>edit_users</code>, may <a href="https://github.com/juanma-wp/juanma-jwt-auth-pro-examples/blob/main/courses-members-area/wordpress/fieldnote-courses/fieldnote-courses.php#L257-L268">write them</a>.</p>
+<p>The plugin adds only two routes of its own: <a href="https://github.com/juanma-wp/juanma-jwt-auth-pro-examples/blob/main/courses-members-area/wordpress/fieldnote-courses/fieldnote-courses.php#L366-L394"><code>POST /fieldnote/v1/courses/&lt;id&gt;/enroll</code> and <code>POST</code> or <code>DELETE /fieldnote/v1/lessons/&lt;id&gt;/complete</code></a>. The reason is in the code comments: core can store the meta, but <a href="https://github.com/juanma-wp/juanma-jwt-auth-pro-examples/blob/main/courses-members-area/wordpress/fieldnote-courses/fieldnote-courses.php#L361-L365">it cannot tell an enrolled lesson from any other integer</a>, and an auth callback does not receive the submitted value. The two routes check that the course exists and that the lesson is readable before they save. A <a href="https://github.com/juanma-wp/juanma-jwt-auth-pro-examples/blob/main/courses-members-area/wordpress/fieldnote-courses/fieldnote-courses.php#L517-L539">filter on <code>update_user_metadata</code></a> refuses the same bad values when someone writes the meta directly through <code>users/me</code>.</p>
+<p>The profile form is the core endpoint: <a href="https://github.com/juanma-wp/juanma-jwt-auth-pro-examples/blob/main/courses-members-area/src/api/courses.ts#L132-L134"><code>POST /wp-json/wp/v2/users/me</code></a> (<a href="https://developer.wordpress.org/rest-api/reference/users/">REST API handbook, Users</a>).</p>
+<figure class="shot">
+<img src="/assets/blog/build-a-course-platform-with-jwt-auth-pro/account.png" width="1280" height="871" alt="The Fieldnote Account page for Maya Chen, a student with 2 courses enrolled and 1 lesson marked complete, with name, email and bio fields and a Save profile button." loading="lazy">
+<figcaption>The account page. The progress counters come from the user meta, not from the browser.</figcaption>
+</figure>
+</section>
+
+<section>
+<h2 id="account">Sign-up and password reset through wp-login.php</h2>
+<p>The REST API has no endpoint for a visitor to register or to ask for a password reset, so Fieldnote uses WordPress's own pages. The sign-in screen has two links that open <code>wp-login.php</code> with <code>action=register</code> or <code>action=lostpassword</code>, and a <code>redirect_to</code> request subject to WordPress’s same-host checks described below:</p>
+<div class="term">
+  <div class="term-bar"><span class="title">courses-members-area/src/pages/LoginPage.tsx L9-L19</span><button class="copy" type="button" data-copy="login-code">Copy</button></div>
+<pre id="login-code">function wpLoginUrl(action: 'register' | 'lostpassword', next: string): string {
+  const site = getSite()
+  const base = site ? site.url : ''
+  const redirectTo = appUrl(`/login?${next}`)
+  const params = new URLSearchParams({
+    action,
+    redirect_to: redirectTo,
+  })
+  return `${base}/wp-login.php?${params.toString()}`
+}
+</pre>
+</div>
+<figure class="shot">
+<img src="/assets/blog/build-a-course-platform-with-jwt-auth-pro/login-links.png" width="1280" height="720" alt="The Fieldnote sign-in screen with username and password fields, a Sign in button, and the links Create account and Forgot password below it, above a box of local demo accounts." loading="lazy">
+<figcaption>The sign-in screen. The two links go to WordPress.</figcaption>
+</figure>
+<h3 id="register">Who a new account is</h3>
+<p>The seed turns on <a href="https://github.com/juanma-wp/juanma-jwt-auth-pro-examples/blob/main/courses-members-area/scripts/seed.sh#L22-L23"><code>users_can_register</code> and sets <code>default_role</code> to <code>student</code></a>. <a href="https://developer.wordpress.org/reference/functions/register_new_user/"><code>register_new_user()</code></a> creates the user through <a href="https://github.com/WordPress/wordpress-develop/blob/7.2.0/src/wp-includes/user.php#L3662"><code>wp_create_user()</code></a>, and <a href="https://github.com/WordPress/wordpress-develop/blob/7.2.0/src/wp-includes/user.php#L2691-L2693"><code>wp_insert_user()</code> gives a user without an explicit role the <code>default_role</code></a>. A person who signs up on <code>wp-login.php</code> is a student with no further code.</p>
+<h3 id="redirects">What returns to the app and what does not</h3>
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Step</th><th>Returns to the app?</th></tr></thead>
+<tbody>
+<tr><td>After the registration form</td><td>Only to the same host as WordPress. <a href="https://github.com/WordPress/wordpress-develop/blob/7.2.0/src/wp-login.php#L1124-L1125"><code>wp-login.php</code> sends the browser to <code>redirect_to</code></a> with <a href="https://github.com/WordPress/wordpress-develop/blob/7.2.0/src/wp-includes/pluggable.php#L1638-L1654"><code>wp_safe_redirect()</code></a>, which <a href="https://github.com/WordPress/wordpress-develop/blob/7.2.0/src/wp-includes/pluggable.php#L1735">allows only the site's own host</a> unless the <code>allowed_redirect_hosts</code> filter adds more, and otherwise goes to the admin area. The Docker app on <code>localhost:5173</code> and WordPress on <code>localhost:8888</code> share a host. The Studio custom domain and localhost do not. The GitHub Pages demo does not.</td></tr>
+<tr><td>After the lost-password form</td><td>Same rule. <a href="https://github.com/WordPress/wordpress-develop/blob/7.2.0/src/wp-login.php#L832-L833">It uses the same redirect</a>.</td></tr>
+<tr><td>The link in the reset email</td><td>No. <a href="https://github.com/WordPress/wordpress-develop/blob/7.2.0/src/wp-includes/user.php#L3426">Core builds a <code>wp-login.php?action=rp</code> link</a>.</td></tr>
+<tr><td>After saving the new password</td><td>No. <a href="https://github.com/WordPress/wordpress-develop/blob/7.2.0/src/wp-login.php#L992-L1000">The page shows "Your password has been reset" with a link to <code>wp-login.php</code></a>.</td></tr>
+</tbody></table></div>
+<p>On the GitHub Pages demo the user opens the demo again after sign-up and after the reset and signs in there. After the reset the user signs in again on the Fieldnote screen. The WordPress cookie they may have is not the access token, and the app asks the plugin for its own tokens with <code>/jwt/v1/token</code>.</p>
+<p>The email flows need working delivery or a local capture setup; the quick start creates users directly and does not depend on email. A local wp-env site has no mail server by default. The <a href="https://github.com/juanma-wp/juanma-jwt-auth-pro-examples/blob/main/courses-members-area/wordpress/mu-plugins/fieldnote-dev-mail.php#L25-L27">development mail log</a> saves each message as a file in <code>wordpress/mu-plugins/mail-log</code> when the environment type is <code>local</code> or <code>development</code>, so you open the newest file to find the reset link.</p>
+<h3 id="sessions">What happens to the sessions</h3>
+<p>A reset ends the user's refresh sessions. The <code>wp-login.php</code> form calls <a href="https://developer.wordpress.org/reference/functions/reset_password/"><code>reset_password()</code></a>, which <a href="https://github.com/WordPress/wordpress-develop/blob/7.2.0/src/wp-includes/user.php#L3555-L3557">calls <code>wp_set_password()</code></a>, and that function fires the <a href="https://developer.wordpress.org/reference/hooks/wp_set_password/"><code>wp_set_password</code> action</a>. Since 1.3.0 the plugin <a href="https://github.com/juanma-wp/juanma-jwt-auth-pro/blob/1.3.0/plugin/juanma-jwt-auth-pro/includes/class-jwt-sessions.php#L37">hooks that action</a> and <a href="https://github.com/juanma-wp/juanma-jwt-auth-pro/blob/1.3.0/plugin/juanma-jwt-auth-pro/includes/class-jwt-sessions.php#L162-L170">revokes all of the user's refresh tokens</a>. The filter <code>juanma_jwt_auth_pro_revoke_sessions_on_password_change</code> turns that off. A refresh cookie from before the reset now fails with <a href="https://github.com/juanma-wp/juanma-jwt-auth-pro/blob/1.3.0/plugin/juanma-jwt-auth-pro/includes/class-auth-jwt.php#L488-L495"><code>401</code> <code>invalid_refresh_token</code></a>.</p>
+<p>An access token issued before the reset keeps working until it expires, because the server checks its signature and expiry and does not look it up. <a href="/blog/rfc-7009-compliance/#access">RFC 7009 compliance</a> covers that in detail.</p>
+<p class="doc-link">In the docs: <a href="/docs/sessions/#password">Sessions: password changes</a> · <a href="/docs/refresh-tokens-and-rotation/#access">Refresh tokens and rotation</a> · <a href="/docs/errors/#invalid_refresh_token">Errors: invalid_refresh_token</a></p>
+</section>
+
+<section>
+<h2 id="cors">The CORS allow-list since 1.3.0</h2>
+<p>The optional Docker app runs on <code>http://localhost:5173</code> and calls WordPress on <code>http://localhost:8888</code>, and the published demo runs on <code>https://juanma-wp.github.io</code>. In both cases every request is cross-origin and carries a cookie. Since 1.3.0 the plugin <a href="https://github.com/juanma-wp/juanma-jwt-auth-pro/blob/1.3.0/plugin/juanma-jwt-auth-pro/juanma-jwt-auth-pro.php#L190-L212">sends credentialed CORS headers only for an origin on its allow-list</a>. The list is the <code>cors_allowed_origins</code> value of the <code>jwt_auth_pro_general_settings</code> option, one origin per line, with scheme and port matching exactly. An empty list denies cross-origin requests, and a bare <code>*</code> is ignored. The seed script writes the local app's origin into it. On your own site, add the <code>https://juanma-wp.github.io</code> origin, with no path, the same way:</p>
+<div class="term">
+  <div class="term-bar"><span class="title">courses-members-area/scripts/seed.sh L27-L31</span><button class="copy" type="button" data-copy="cors-code">Copy</button></div>
+<pre id="cors-code">if wp option get jwt_auth_pro_general_settings &gt;/dev/null 2&gt;&amp;1; then
+  wp option patch update jwt_auth_pro_general_settings cors_allowed_origins "$ORIGIN"
+else
+  wp option update jwt_auth_pro_general_settings --format=json "{\"cors_allowed_origins\":\"${ORIGIN}\"}"
+fi</pre>
+</div>
+<p>You can set the same value in the plugin's settings screen. Without the entry, the browser blocks the sign-in call with <code>TypeError: Failed to fetch</code> before any cookie is involved. <a href="/blog/frontend-wordpress-http-https/">Frontend and WordPress over HTTP and HTTPS</a> tests that case and the other combinations of scheme, port and domain.</p>
+<p>The Docker example is HTTP on <code>localhost</code> for both sides, which the browser treats as the same site, so the refresh cookie is <code>SameSite=Lax</code> without <code>Secure</code>. The published demo is a different site from your WordPress, so that site must be HTTPS, and a front end on HTTPS against a WordPress on HTTP loses the cookie. The <a href="/blog/frontend-wordpress-http-https/">HTTPS guide</a>, the <a href="/blog/jwt-auth-pro-with-wp-env/">wp-env guide</a> and the <a href="/blog/jwt-auth-pro-with-wordpress-studio/">WordPress Studio guide</a> give the setup for each case, including production.</p>
+<p class="doc-link">In the docs: <a href="/docs/cors/">CORS reference</a></p>
+</section>
+
+<section>
+<h2 id="limits">Limits</h2>
+<ul>
+<li><strong>Lesson titles and excerpts are public.</strong> The body is removed from the REST response. It is not hidden from anything that reads the post another way, such as a WordPress theme that prints <code>post_content</code>. The example <a href="https://github.com/juanma-wp/juanma-jwt-auth-pro-examples/blob/main/courses-members-area/wordpress/fieldnote-courses/fieldnote-courses.php#L179">excludes lessons from search</a>, and nothing in it covers a theme.</li>
+<li><strong>Anyone can enroll in any published course.</strong> The <a href="https://github.com/juanma-wp/juanma-jwt-auth-pro-examples/blob/main/courses-members-area/wordpress/fieldnote-courses/fieldnote-courses.php#L421-L448">enroll route</a> checks that the course exists and is published. It does not check a payment, a seat count or an invitation, so a paid product needs its own rule there.</li>
+<li><strong>Registration is open.</strong> The optional Docker seed turns on <code>users_can_register</code>, so anyone can create a student account on <code>wp-login.php</code>.</li>
+<li><strong>Progress is a list of lesson IDs on the user.</strong> It follows the account, not the device. It is not a gradebook: there are no scores, dates or attempts.</li>
+<li><strong>An access token outlives logout and a password reset.</strong> In 1.3.0 the plugin revokes refresh tokens and does not revoke access tokens, so a token issued before stays valid for up to its lifetime (1 hour by default). See <a href="/blog/rfc-7009-compliance/">RFC 7009 compliance</a>. <span class="doc-link"><br>In the docs: <a href="/docs/refresh-tokens-and-rotation/#access">Refresh tokens and rotation</a></span></li>
+
+<li><strong>Sign-in takes the user's password.</strong> <a href="https://github.com/juanma-wp/juanma-jwt-auth-pro/blob/1.3.0/plugin/juanma-jwt-auth-pro/includes/class-auth-jwt.php#L178-L179"><code>POST /jwt/v1/token</code></a> receives the username and password from the front end, which is the password grant that <a href="https://www.rfc-editor.org/rfc/rfc9700.html#section-2.4">RFC 9700, Section 2.4</a>, says "MUST NOT be used". <a href="/blog/rfc-9700-compliance/#password">RFC 9700 compliance</a> explains what that means for the plugin.</li>
+<li><strong>The reset flow leaves the app.</strong> The email link and the password form are on <code>wp-login.php</code>, in WordPress's design, and the user returns to the app by signing in again.</li>
+<li><strong>The sample setup is a demo.</strong> The local seed creates accounts with published demo passwords, the signing secret in <code>.wp-env.json</code> is a placeholder, and the mail log is for development. The Blueprint site has a random secret and no fixed accounts, but a production site still needs HTTPS, its own secret choices and a real mail setup.</li>
+<li><strong>The published demo needs a browser that keeps a third-party cookie.</strong> Safari, Firefox and Chrome with third-party cookies blocked can sign in and then lose the session on reload. A front end on the same site as WordPress, such as a subdomain, avoids that, as the <a href="/blog/frontend-wordpress-http-https/#same-site">HTTPS guide</a> shows.</li>
+<li><strong>A Studio preview is temporary.</strong> It expires, it is a snapshot, and an account has a limited number of them, as the <a href="https://developer.wordpress.com/docs/developer-tools/studio/preview-sites/">preview documentation</a> describes. A site you keep needs a hosting plan.</li>
+<li><strong>The local seed needs Docker.</strong> It uses <code>wp-env run cli</code>. The Blueprint and the Studio quick start do not. The <a href="https://github.com/juanma-wp/juanma-jwt-auth-pro-examples/blob/main/courses-members-area/README.md#quick-start">README</a> separates the Studio and Docker paths.</li>
+</ul>
+</section>
+
+    </article>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p style="margin:0">JuanMa JWT Auth Pro is free software by <a href="https://juanma.codes">Juanma Garrido</a>, released under the GPL-2.0-or-later.</p>
+    <ul>
+      <li><a href="/docs/">Docs</a></li>
+      <li><a href="/blog/">Guides</a></li>
+      <li><a href="https://wordpress.org/plugins/juanma-jwt-auth-pro/">WordPress.org</a></li>
+      <li><a href="https://github.com/juanma-wp/juanma-jwt-auth-pro">GitHub</a></li>
+      <li><a href="https://github.com/juanma-wp/juanma-jwt-auth-pro/blob/main/CHANGELOG.md">Changelog</a></li>
+      <li><a href="https://github.com/juanma-wp/wp-rest-auth-toolkit">wp-rest-auth-toolkit</a></li>
+    </ul>
+  </div>
+</footer>
+
+<script src="/assets/site.js" defer></script>
+</body>
+</html>
+

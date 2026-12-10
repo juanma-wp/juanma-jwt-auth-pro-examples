@@ -49,7 +49,7 @@ export default function LoginPage() {
         <p className="text-sm font-semibold uppercase tracking-[0.18em] text-moss">Sign in</p>
         <h1 className="mt-3 font-serif text-5xl leading-tight">Your place in the studio.</h1>
         <p className="mt-5 max-w-xl text-lg leading-relaxed text-mute">
-          Lessons you have started stay with your account. Come back on this browser and you will still be signed in.
+          Lesson progress stays with your WordPress account. Restoring sign-in after a reload requires your browser to allow the refresh cookie.
         </p>
         <p className="mt-8">
           <Link to="/" className="text-sm font-medium text-moss underline-offset-4 hover:underline">
@@ -69,6 +69,7 @@ export default function LoginPage() {
             If an account matches, WordPress sent a reset link. That link opens wp-login.php to choose a new password. Then sign in here.
           </p>
         )}
+        <p className="mb-4 text-sm text-mute">Use a WordPress username and password from the site you connected. Studio’s automatic WP Admin login does not supply a password; set one in Users → Profile if needed.</p>
         <form onSubmit={(event) => void onSubmit(event)} className="space-y-4">
           <label className="field">
             <span>Username</span>
@@ -110,8 +111,8 @@ export default function LoginPage() {
         </p>
 
         <aside className="mt-6 rounded-2xl border border-dashed border-line bg-paper px-4 py-3 text-sm text-mute">
-          <p className="font-semibold text-ink">Local demo accounts</p>
-          <p className="mt-1">These passwords exist only on the local WordPress site created for this example.</p>
+          <p className="font-semibold text-ink">Docker-only demo accounts</p>
+          <p className="mt-1">Created by npm run demo for the Docker site. They do not exist on Studio or your own WordPress site.</p>
           <dl className="mt-3 space-y-2">
             <div>
               <dt className="text-xs uppercase tracking-wide">Student</dt>

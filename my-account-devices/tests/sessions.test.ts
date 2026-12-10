@@ -1,6 +1,7 @@
 import { createServer, type Server, type RequestListener } from 'node:http'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { listSessions, revokeAllSessions, revokeSession } from '../src/api/sessions'
+import { listSessions, originalTokenResult, revokeAllSessions, revokeSession } from '../src/api/sessions'
+import { ApiError } from '../src/lib/errors'
 import { setSite } from '../src/lib/site'
 
 vi.mock('../src/lib/session', () => ({
@@ -58,5 +59,14 @@ describe('sessions REST contract', () => {
     })
     await expect(revokeSession(21)).rejects.toMatchObject({ status: 404, code: 'jwt_session_not_found' })
     await expect(revokeSession(22)).rejects.toMatchObject({ status: 403, code: 'jwt_session_forbidden' })
+  })
+})
+
+describe('original access token check', () => {
+  it('explains acceptance, immediate revocation (1.4+) and other errors', () => {
+    expect(originalTokenResult(null)).toContain('still accepted')
+    expect(originalTokenResult(new ApiError('Token has been revoked', 401, 'token_revoked'))).toContain('Since JuanMa JWT Auth Pro 1.4.0')
+    expect(originalTokenResult(new ApiError('Token expired', 401, 'token_expired'))).toBe('Token expired')
+    expect(originalTokenResult('nope')).toBe('The original token was rejected.')
   })
 })

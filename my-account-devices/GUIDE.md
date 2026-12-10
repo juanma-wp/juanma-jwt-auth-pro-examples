@@ -1,6 +1,6 @@
 ---
 title: Build a My Account page with connected devices using JWT Auth Pro
-description: List and revoke WordPress refresh sessions from a React account dashboard, and see why an issued JWT survives revocation.
+description: List and revoke WordPress refresh sessions from a React account dashboard, and check how revocation affects an issued JWT.
 slug: build-my-account-connected-devices-with-jwt-auth-pro
 status: published
 url: https://jwt-auth-pro.juanma.codes/blog/build-my-account-connected-devices-with-jwt-auth-pro/
@@ -8,7 +8,7 @@ url: https://jwt-auth-pro.juanma.codes/blog/build-my-account-connected-devices-w
 
 # Build a My Account page with connected devices using JWT Auth Pro
 
-Harbor is a small account dashboard built against JuanMa JWT Auth Pro **1.3.0**. It lists the signed-in user's refresh sessions and lets them revoke one or all. It also makes one detail visible: revoking a refresh session does not invalidate the access JWT already issued.
+Harbor is a small account dashboard for JuanMa JWT Auth Pro **1.3.0 and later**. It lists the signed-in user's refresh sessions and lets them revoke one or all, then check whether an already issued access JWT still works.
 
 This guide accompanies [`my-account-devices/`](https://github.com/juanma-wp/juanma-jwt-auth-pro-examples/tree/main/my-account-devices). The source and GitHub Pages demo are published. Read the [blog edition](https://jwt-auth-pro.juanma.codes/blog/build-my-account-connected-devices-with-jwt-auth-pro/).
 
@@ -49,7 +49,7 @@ Use the WordPress site address, not the app address, a `/wp-admin` address or a 
 
 Open the published app in another browser profile on the same computer. Connect it to the same Studio URL and sign in with the same WordPress user. Two tabs in one profile share a cookie and are not independent sessions for this experiment.
 
-In the first browser, choose **Reload sessions**. Choose **Revoke all sessions**, confirm, and immediately choose **Check original access token**. The access JWT should still be accepted until its expiry. Reload the page: the revoked refresh session can no longer restore your login, so Harbor returns to sign-in. This revokes JWT refresh sessions, not your wp-admin login cookie.
+In the first browser, choose **Reload sessions**. Choose **Revoke all sessions**, confirm, and immediately choose **Check original access token**. With the 1.3.0 plugin installed above, the token remains accepted until its expiry. From 1.4.0, the default policy rejects it immediately with `token_revoked`. Choose **Sign in again** to return to login. This revokes JWT refresh sessions, not your wp-admin login cookie.
 
 ### If a step does not work
 
@@ -143,23 +143,23 @@ The account-wide action sends:
 await api.delete(wpRest('/jwt/v1/sessions', { user: user.id }))
 ```
 
-Both endpoints return **204 No Content**. The client handles that status before attempting to parse JSON. After a successful delete, Harbor resets pagination and reloads the list. Network and permission errors remain visible, and the confirmation stays available for another attempt.
+Both endpoints return **204 No Content**. The client handles that status before attempting to parse JSON. After revoking one session, Harbor resets pagination and reloads the list. After revoking all, it offers the token check and a return to sign-in instead. Network and permission errors remain visible, and the confirmation stays available for another attempt.
 
 Refresh rotation can replace a session row while this screen is open. If a row has already disappeared, the server can return 404. Reload the list to see the current rows.
 
-## An access token outlives revocation
+## Check an access token after revocation
 
-Revocation blocks refresh. It does not recall access JWTs that have already been signed. Try this with the local demo:
+Revocation blocks refresh. An individual revocation leaves an issued access JWT valid until expiry. Account-wide revocation also invalidates issued JWTs from 1.4.0 by default; 1.3.x leaves them valid until expiry. Try this with the local demo:
 
 1. Sign in in two independent browsers or profiles. Tabs in one profile share the refresh cookie and coordinate tokens, so they are not independent devices.
 2. Reload the list in the first browser. Both logins should have active sessions.
 3. Select **Revoke all sessions** and confirm. This also revokes the first browser's refresh session.
-4. Immediately select **Check original access token**. The server can still accept it until the expiry shown on screen.
-5. Reload the app. Silent refresh now fails and the app requires sign-in again.
+4. Immediately select **Check original access token**. Version 1.3.x can accept it until expiry; 1.4.0 and later reject it immediately under the default policy.
+5. Choose **Sign in again**. Silent refresh can no longer restore the revoked session.
 
 The experiment keeps the original JWT only in component memory and calls `GET /jwt/v1/verify` with its Bearer header. It does not refresh or retry. This makes the observed result about that JWT, rather than a replacement token. Normal automatic refresh can also discover revocation and return the user to login before they reload.
 
-Revoking a single row may leave this browser signed in if that row belonged to the other browser. The API does not tell Harbor which row represents the current browser. Changing a password also revokes refresh sessions under the plugin's default policy, while existing access JWTs remain subject to their own expiry.
+Revoking a single row may leave this browser signed in if that row belonged to the other browser. The API does not tell Harbor which row represents the current browser. Changing a password also revokes refresh sessions under the plugin's default policy; from 1.4.0 it invalidates issued access JWTs too by default. Sites can disable access-token invalidation using the plugin's `juanma_jwt_auth_pro_revoke_access_tokens` filter.
 
 ## The CORS allow-list since 1.3.0
 
@@ -169,6 +169,6 @@ CORS permission does not override cookie policy or authorize access to another u
 
 ## Limits
 
-The list describes refresh sessions, not live connections or verified device identities. No last-seen field or current-device badge is available in this API. Revocation blocks renewal; an already issued access JWT can continue working until expiry. Third-party cookie restrictions can prevent cross-site restoration. The quick start requires a running local Studio site; the optional wp-env path requires Docker.
+The list describes refresh sessions, not live connections or verified device identities. No last-seen field or current-device badge is available in this API. Revocation blocks renewal; access-token behavior depends on the action, plugin version and site policy described above. Third-party cookie restrictions can prevent cross-site restoration. The quick start requires a running local Studio site; the optional wp-env path requires Docker.
 
 After `npm ci`, run `npm test` and `npm run build` from `my-account-devices/`. These checks need Node and npm, not Studio or Docker. The optional `npm run test:integration` additionally requires `npm run wp:start` and `npm run wp:seed`; it revokes all refresh sessions of the seeded Docker `harbor` account on port 8890 and never targets your configured Studio or remote site. The root manifest registers Harbor for the existing GitHub Pages build. The companion guide is published on the Spacefast site.

@@ -19,6 +19,7 @@ function wpLoginUrl(action: 'register' | 'lostpassword', next: string): string {
 
 export default function LoginPage() {
   const { user, login } = useAuth()
+  const connectedSite = getSite()
   const [params] = useSearchParams()
   const next = safeNext(params.get('next'))
   const [username, setUsername] = useState('')
@@ -49,7 +50,7 @@ export default function LoginPage() {
         <p className="text-sm font-semibold uppercase tracking-[0.18em] text-moss">Sign in</p>
         <h1 className="mt-3 font-serif text-5xl leading-tight">Your account, your devices.</h1>
         <p className="mt-5 max-w-xl text-lg leading-relaxed text-mute">
-          Review the refresh sessions connected to your WordPress account.
+          Use a WordPress user from the site you just connected. For Studio, enter the username and password you chose when creating that site. Studio’s automatic wp-admin login does not sign you in here.
         </p>
         <p className="mt-8">
           <Link to="/" className="text-sm font-medium text-moss underline-offset-4 hover:underline">
@@ -69,6 +70,8 @@ export default function LoginPage() {
             If an account matches, WordPress sent a reset link. That link opens wp-login.php to choose a new password. Then sign in here.
           </p>
         )}
+        <p className="mb-3 break-all text-sm text-mute">WordPress site: <strong>{connectedSite?.url}</strong></p>
+        <p className="mb-5 text-sm text-mute">Use your own Studio WordPress credentials. The harbor / harbor-local-demo sample account exists only on the optional Docker site.</p>
         <form onSubmit={(event) => void onSubmit(event)} className="space-y-4">
           <label className="field">
             <span>Username</span>
@@ -108,6 +111,7 @@ export default function LoginPage() {
             Forgot password?
           </a>
         </p>
+        <p className="mt-3 text-sm text-mute">Create account requires registration enabled in WordPress. Password reset requires working email delivery on that site. Neither is needed if you already know your local WordPress password.</p>
 
       </div>
     </div>

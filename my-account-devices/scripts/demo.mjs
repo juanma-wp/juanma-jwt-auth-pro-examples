@@ -31,11 +31,12 @@ if (!hasDocker()) {
 Docker is required for npm run demo.
 Seeding uses wp-env run cli, which runs WP-CLI inside the wp-env container.
 The PHP and Playground runtimes of wp-env cannot run that command, so this example does not start them.
-Install Docker and run npm run demo again, or follow the WordPress Studio steps in README.md (studio wp).
+Install Docker and run npm run demo again, or follow the WordPress Studio steps in README.md.
 `)
   process.exit(1)
 }
 
 await run(wpEnv, ['start'])
 await run('bash', ['scripts/seed.sh'])
+process.env.VITE_WP_BASE_URL ||= 'http://localhost:8890'
 await run(vite)

@@ -2,18 +2,19 @@
 title: Build a My Account page with connected devices using JWT Auth Pro
 description: List and revoke WordPress refresh sessions from a React account dashboard, and see why an issued JWT survives revocation.
 slug: build-my-account-connected-devices-with-jwt-auth-pro
-status: draft
+status: published
+url: https://jwt-auth-pro.juanma.codes/blog/build-my-account-connected-devices-with-jwt-auth-pro/
 ---
 
 # Build a My Account page with connected devices using JWT Auth Pro
 
 Harbor is a small account dashboard built against JuanMa JWT Auth Pro **1.3.0**. It lists the signed-in user's refresh sessions and lets them revoke one or all. It also makes one detail visible: revoking a refresh session does not invalidate the access JWT already issued.
 
-This guide accompanies [`my-account-devices/`](https://github.com/juanma-wp/juanma-jwt-auth-pro-examples/tree/main/my-account-devices). The source and Pages path below become available after this example is merged and deployed. This article is a draft for Spacefast.
+This guide accompanies [`my-account-devices/`](https://github.com/juanma-wp/juanma-jwt-auth-pro-examples/tree/main/my-account-devices). The source and GitHub Pages demo are published. Read the [blog edition](https://jwt-auth-pro.juanma.codes/blog/build-my-account-connected-devices-with-jwt-auth-pro/).
 
 ## Quick start
 
-1. Open the published demo at `https://juanma-wp.github.io/juanma-jwt-auth-pro-examples/my-account-devices/` once deployed.
+1. Open the published demo at `https://juanma-wp.github.io/juanma-jwt-auth-pro-examples/my-account-devices/`.
 2. Install and activate [JuanMa JWT Auth Pro 1.3.0](https://wordpress.org/plugins/juanma-jwt-auth-pro/) on an HTTPS WordPress site. Configure its signing secret in the plugin settings or with `JMJAP_SECRET`.
 3. Add `https://juanma-wp.github.io` to the plugin's **CORS Allowed Origins**, without the app path. An empty list denies cross-origin requests. No companion plugin is needed.
 4. Enter your WordPress URL in Harbor's WordPress screen. The app probes `/wp-json/` and falls back to `?rest_route=` for plain permalinks. Only the site URL is stored as `harbor.wpUrl`.
@@ -121,4 +122,4 @@ CORS permission does not override cookie policy or authorize access to another u
 
 The list describes refresh sessions, not live connections or verified device identities. No last-seen field or current-device badge is available in this API. Revocation blocks renewal; an already issued access JWT can continue working until expiry. Third-party cookie restrictions can prevent cross-site restoration. The local one-command setup requires Docker; Studio uses the separate setup above.
 
-The source includes authentication and connection tests. Run `npm test` and `npm run build` in the example folder. The root manifest registers Harbor for the existing GitHub Pages build. Publishing this guide in Spacefast and deploying the source are separate release steps.
+The source includes authentication and connection tests. Run `npm test` and `npm run build` in the example folder. The root manifest registers Harbor for the existing GitHub Pages build. The companion guide is published on the Spacefast site.

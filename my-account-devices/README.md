@@ -2,7 +2,7 @@
 
 A React example for JuanMa JWT Auth Pro **1.3.0**. Sign in, review your own refresh sessions, revoke one or all, and check that an already issued access JWT still works until expiry. No companion PHP plugin is required.
 
-Read the [companion blog guide](./GUIDE.md). It is a draft for the Spacefast site, following the [Fieldnote guide](https://jwt-auth-pro.juanma.codes/blog/build-a-course-platform-with-jwt-auth-pro/).
+Read the [companion blog guide](./GUIDE.md). It is [published on the Spacefast site](https://jwt-auth-pro.juanma.codes/blog/build-my-account-connected-devices-with-jwt-auth-pro/), following the [Fieldnote guide](https://jwt-auth-pro.juanma.codes/blog/build-a-course-platform-with-jwt-auth-pro/).
 
 ## Run locally
 
@@ -43,7 +43,7 @@ For WordPress Studio, install the plugin in a site with a custom `.local` HTTPS 
 
 ## Published build
 
-The root manifest registers this example. The existing Pages workflow builds it with `VITE_PAGES=true` and `VITE_PAGES_BASE=/juanma-jwt-auth-pro-examples/my-account-devices/`. Routes use hashes. The guide remains a local draft until published in Spacefast.
+The root manifest registers this example. The existing Pages workflow builds it with `VITE_PAGES=true` and `VITE_PAGES_BASE=/juanma-jwt-auth-pro-examples/my-account-devices/`. Routes use hashes. The companion guide is published on the Spacefast site.
 
 ## Check revocation against WordPress
 

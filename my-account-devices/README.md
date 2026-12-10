@@ -1,6 +1,6 @@
 # Harbor: My Account with connected devices
 
-A React account dashboard for JuanMa JWT Auth Pro **1.3.0**. List your own refresh sessions, revoke one or all, and check why an issued access JWT still works until expiry. No companion PHP plugin is required.
+A React account dashboard for JuanMa JWT Auth Pro **1.3.0 and later**. List your own refresh sessions, revoke one or all, and check what happens to an issued access JWT. No companion PHP plugin is required.
 
 ## Quick start — WordPress Studio required
 
@@ -58,7 +58,7 @@ Only `harbor.wpUrl` is persisted in browser storage; tokens are never put there.
 - `DELETE /jwt/v1/sessions/<id>` revokes one refresh session; `DELETE /jwt/v1/sessions?user=<current-user-id>` revokes all. Both return 204 without a JSON body.
 - Rows expose creation and expiry (Unix seconds), `ip_address` and `user_agent`. Last activity and the current browser's session identity are not provided.
 - Rotation can replace rows; reload before revoking a stale entry. A missing row returns 404.
-- Revocation blocks renewal. Already issued access JWTs remain valid until expiry. The check button uses the original JWT in memory without refreshing it.
+- Revoking one session blocks renewal but leaves its access JWT valid until expiry. Revoking all sessions also invalidates issued access JWTs from 1.4.0 by default; on 1.3.x they remain valid until expiry. The check button uses the original JWT in memory without refreshing it.
 - Normal API requests retry once on a 401 and coordinate refresh across tabs. Automatic refresh eventually detects revocation and signs out. JWT refresh sessions are separate from WordPress's wp-admin login cookies.
 
 ## Tests and builds

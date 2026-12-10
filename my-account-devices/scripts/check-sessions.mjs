@@ -55,8 +55,13 @@ assert.equal((await a.request('/refresh', 'POST')).status, 401, 'Revoked refresh
 assert.equal((await b.request('/refresh', 'POST')).status, 200, 'Other refresh session must survive')
 console.log('PASS: list own sessions; revoke one; original JWT survives; other browser can refresh.')
 assert.equal((await b.request(`/sessions?user=${user}`, 'DELETE')).status, 204)
-assert.equal((await b.request('/verify')).status, 200, 'Issued access JWT survives account-wide revocation')
+// 1.3.x keeps issued JWTs valid; from 1.4.0 revoking every session rejects them with token_revoked.
+const afterAll = await b.request('/verify')
+const accessRevoked = afterAll.status === 401 && afterAll.payload?.code === 'token_revoked'
+assert.ok(afterAll.status === 200 || accessRevoked, `Issued access JWT must survive (1.3) or be revoked (1.4+), got ${afterAll.status}`)
 assert.equal((await b.request('/refresh', 'POST')).status, 401)
-const empty = await b.request(`/sessions?user=${user}`)
-assert.equal(empty.payload.total, 0)
-console.log('PASS: revoke all; existing JWT still verifies; refresh fails; session list is empty.')
+const c = client('C')
+await c.login()
+const remaining = await c.request(`/sessions?user=${user}&per_page=100`)
+assert.deepEqual(remaining.payload.items.map(row => row.user_agent), [`${marker} C`], 'Only the new login may remain')
+console.log(`PASS: revoke all; existing JWT ${accessRevoked ? 'rejected at once' : 'still verifies'}; refresh fails; only a new login remains.`)

@@ -69,8 +69,8 @@ export default function SettingsPage() {
             autoComplete="url"
             required
           />
-          <span id="site-url-help" className="text-sm font-normal text-mute">Your WordPress site root, for example https://harbor.wp.local. Leave off /wp-admin and /wp-json/.</span>
         </label>
+        <p id="site-url-help" className="text-sm text-mute">Your WordPress site root, for example https://harbor.wp.local. Leave off /wp-admin and /wp-json/.</p>
         {connected && !error && (
           <p className="text-sm text-mute">
             Connected to {connected.url}. REST links are {connected.mode === 'plain' ? 'plain (?rest_route=)' : 'pretty (/wp-json/)'}.

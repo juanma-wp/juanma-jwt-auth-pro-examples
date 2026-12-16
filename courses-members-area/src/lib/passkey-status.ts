@@ -151,7 +151,7 @@ export function passkeyStatusCopy(
       }
     case 'missing':
       return {
-        text: "This site's JuanMa JWT Auth Pro does not include passkeys yet. They are on the plugin's main branch until the next release. Password sign-in still works.",
+        text: "This site's JuanMa JWT Auth Pro does not include passkeys. Update it to 1.5.0 or later. Password sign-in still works.",
         showGuide: true,
       }
     case 'not_configured':

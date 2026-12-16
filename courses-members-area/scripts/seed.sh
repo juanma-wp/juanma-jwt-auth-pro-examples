@@ -30,11 +30,10 @@ else
   wp option update jwt_auth_pro_general_settings --format=json "{\"cors_allowed_origins\":\"${ORIGIN}\"}"
 fi
 
-# Passkeys live on jwt_auth_pro_settings. Releases through 1.4.2 ignore these
-# keys. A build from GitHub main reads them. RP ID localhost matches Vite on
-# http://localhost:5173. The origin list replaces the default, so the
-# WordPress port is listed too, plus FIELDNOTE_ORIGIN when that is another
-# localhost origin.
+# Passkeys live on jwt_auth_pro_settings since plugin 1.5.0 (PHP 8.2).
+# RP ID localhost matches Vite on http://localhost:5173. The origin list
+# replaces the default, so the WordPress port is listed too, plus
+# FIELDNOTE_ORIGIN when that is another localhost origin.
 PASSKEY_ORIGIN_PHP="'http://localhost:5173' . chr(10) . 'http://localhost:8888'"
 if [[ "$ORIGIN" != "http://localhost:5173" && "$ORIGIN" != "http://localhost:8888" && "$ORIGIN" =~ ^https?://[A-Za-z0-9.:-]+$ ]]; then
   PASSKEY_ORIGIN_PHP="${PASSKEY_ORIGIN_PHP} . chr(10) . '${ORIGIN}'"

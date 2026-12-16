@@ -1,8 +1,8 @@
 {
   "$schema": "https://playground.wordpress.net/blueprint-schema.json",
   "meta": {
-    "title": "Fieldnote with passkeys from JuanMa JWT Auth Pro main",
-    "description": "Enables passkeys for http://localhost and installs Fieldnote. There is no installable zip of GitHub main yet, so this blueprint still installs the WordPress.org plugin, which does not include passkeys. Checked 2026-12-16: https://github.com/juanma-wp/juanma-jwt-auth-pro/archive/refs/heads/main.zip is a source archive (plugin nested at plugin/juanma-jwt-auth-pro/, no vendor-prefixed/autoload.php). The newest release zip, https://github.com/juanma-wp/juanma-jwt-auth-pro/releases/download/1.4.2/juanma-jwt-auth-pro-1.4.2.zip, has no passkey code. The package workflow does not publish its build artifact. Build main with sh bin/build-plugin.sh and upload build/juanma-jwt-auth-pro.zip over the directory plugin. The runPHP step still sets jwt_auth_pro_settings passkeys_enabled, passkey_rp_id, and passkey_origins. See the Passkeys section of the example README.",
+    "title": "Fieldnote with passkeys on JuanMa JWT Auth Pro 1.5.0",
+    "description": "Installs JuanMa JWT Auth Pro 1.5.0 from the release zip, enables passkeys for http://localhost, and installs Fieldnote. Passkeys have been in the plugin since 1.5.0 and require PHP 8.2. The runPHP step sets jwt_auth_pro_settings passkeys_enabled, passkey_rp_id, and passkey_origins. See the Passkeys section of the example README.",
     "author": "juanma-wp",
     "categories": ["Development"]
   },
@@ -16,8 +16,8 @@
     {
       "step": "installPlugin",
       "pluginData": {
-        "resource": "wordpress.org/plugins",
-        "slug": "juanma-jwt-auth-pro"
+        "resource": "url",
+        "url": "https://github.com/juanma-wp/juanma-jwt-auth-pro/releases/download/1.5.0/juanma-jwt-auth-pro-1.5.0.zip"
       },
       "options": {
         "activate": true

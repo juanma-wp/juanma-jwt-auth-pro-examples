@@ -85,17 +85,17 @@ Localhost and `fieldnote.wp.local` are still different sites: the cross-site coo
 
 ## Passkeys
 
-A passkey signs you in without a password and returns the same access token and refresh cookie as `POST /jwt/v1/token`. The code is on [JuanMa JWT Auth Pro](https://github.com/juanma-wp/juanma-jwt-auth-pro) `main`. It is not in the WordPress.org release (1.4.2 as of 16 December 2026) and not in the 1.3.0 zip this example installs by default. The plugin version has not been bumped. The plugin requires PHP 8.1. Passkeys stay off until an administrator enables them.
+A passkey signs you in without a password and returns the same access token and refresh cookie as `POST /jwt/v1/token`. Passkeys have been part of [JuanMa JWT Auth Pro](https://github.com/juanma-wp/juanma-jwt-auth-pro) since 1.5.0. The plugin requires PHP 8.2. The 1.3.0 zip this example installs by default is older than that. Passkeys stay off until an administrator enables them.
 
 The browser binds a passkey to a relying party id and to the page that calls `navigator.credentials`. The plugin's default relying party id is the WordPress hostname. The page host must be that id, or a subdomain of it. HTTP is allowed only on localhost. A challenge lasts 120 seconds.
 
-The published app at `https://juanma-wp.github.io` cannot run that ceremony against a WordPress site on another domain, including `https://fieldnote.wp.local`. Fieldnote asks the site for passkey options, compares `publicKey.rpId` with this page, and hides the passkey button when they do not match. Password sign-in stays on the form. The same note appears when the browser has no `PublicKeyCredential`, when the site answers `passkeys_disabled`, or when the release plugin has no `/jwt/v1/passkeys/login/options` route.
+The published app at `https://juanma-wp.github.io` cannot run that ceremony against a WordPress site on another domain, including `https://fieldnote.wp.local`. Fieldnote asks the site for passkey options, compares `publicKey.rpId` with this page, and hides the passkey button when they do not match. Password sign-in stays on the form. The same note appears when the browser has no `PublicKeyCredential`, when the site answers `passkeys_disabled`, or when the installed plugin is older than 1.5.0 and has no `/jwt/v1/passkeys/login/options` route.
 
 ### Local run with Studio and Vite
 
 Both sides of the ceremony have to agree on `localhost`, or the app and WordPress have to share a registrable domain. This path uses localhost.
 
-1. Build the plugin from GitHub `main` and install that zip. The steps are in [Install the plugin from GitHub main](#install-the-plugin-from-github-main) below. In the Studio site, upload it with **Plugins → Add New Plugin → Upload Plugin** and activate it in place of the directory copy. Studio's PHP must be 8.1 or newer.
+1. Install JuanMa JWT Auth Pro 1.5.0 or later. Use **Plugins → Add New Plugin** in the Studio site and install it from WordPress.org, or upload the [1.5.0 release zip](https://github.com/juanma-wp/juanma-jwt-auth-pro/releases/download/1.5.0/juanma-jwt-auth-pro-1.5.0.zip). Activate it. Studio's PHP must be 8.2 or newer.
 
 2. In **Settings → JuanMa JWT Auth Pro → JWT Settings**, turn passkeys on. Set the relying party id to `localhost`. Set the allowed origins to the Vite origin, one origin per line:
 
@@ -124,40 +124,24 @@ Set `passkey_rp_id` to the parent domain, for example `example.com`, and put eac
 
 ### wp-env
 
-`npm run demo` still installs JuanMa JWT Auth Pro 1.3.0. After you have built `build/juanma-jwt-auth-pro.zip`, point this example at it with `courses-members-area/.wp-env.override.json` (that file is gitignored):
+`npm run demo` still installs JuanMa JWT Auth Pro 1.3.0. For passkeys, point this example at 1.5.0 with `courses-members-area/.wp-env.override.json` (that file is gitignored):
 
 ```json
 {
   "plugins": [
-    "../juanma-jwt-auth-pro/build/juanma-jwt-auth-pro.zip",
+    "https://github.com/juanma-wp/juanma-jwt-auth-pro/releases/download/1.5.0/juanma-jwt-auth-pro-1.5.0.zip",
     "./wordpress/fieldnote-courses"
   ]
 }
 ```
 
-Adjust the zip path. From `courses-members-area/`, run `npm run wp:start` and `npm run wp:seed`. The seed sets `passkeys_enabled` to `1`, `passkey_rp_id` to `localhost`, and `passkey_origins` to `http://localhost:5173` and `http://localhost:8888`. Then `npm run dev`, and connect to `http://localhost:8888`. Both hosts are `localhost`, so the refresh cookie is same-site and a reload keeps the session.
+From `courses-members-area/`, run `npm run wp:start` and `npm run wp:seed`. The seed sets `passkeys_enabled` to `1`, `passkey_rp_id` to `localhost`, and `passkey_origins` to `http://localhost:5173` and `http://localhost:8888`. Then `npm run dev`, and connect to `http://localhost:8888`. Both hosts are `localhost`, so the refresh cookie is same-site and a reload keeps the session.
 
-Releases through 1.4.2 ignore those option keys. The seed still writes them so a later plugin build picks them up. Until then the sign-in screen says passkeys are not in this site's plugin, and the password form works.
+Since 1.5.0 the plugin reads those option keys. The 1.3.0 demo ignores them, and the sign-in screen asks you to update the plugin. Password sign-in still works.
 
-### Install the plugin from GitHub main
+### Install 1.5.0
 
-There is no published zip of `main`. These URLs were checked on 16 December 2026:
-
-| URL | What it is |
-| --- | --- |
-| `https://github.com/juanma-wp/juanma-jwt-auth-pro/archive/refs/heads/main.zip` | Source archive. The plugin file is nested at `plugin/juanma-jwt-auth-pro/juanma-jwt-auth-pro.php`. `vendor-prefixed/autoload.php` is not in git. WordPress will not activate this archive. |
-| `https://github.com/juanma-wp/juanma-jwt-auth-pro/releases/download/1.4.2/juanma-jwt-auth-pro-1.4.2.zip` | Newest release asset. It is an installable plugin zip and it has no passkey code. |
-| WordPress.org slug `juanma-jwt-auth-pro` | That same release line. |
-
-The package workflow builds a zip and does not upload it. Build it yourself. PHP 8.1 or newer, Composer, and the plugin repository:
-
-```bash
-git clone https://github.com/juanma-wp/juanma-jwt-auth-pro.git
-cd juanma-jwt-auth-pro
-sh bin/build-plugin.sh
-```
-
-The installable file is `build/juanma-jwt-auth-pro.zip`. Upload that zip. `blueprint.json` and `blueprint-passkeys.json` both install the WordPress.org plugin, then set `passkeys_enabled`, `passkey_rp_id` (`localhost`), and `passkey_origins` (`http://localhost:5173` and `http://localhost:8888`) on `jwt_auth_pro_settings`. `blueprint-passkeys.json` opens the JWT Settings tab and records why it cannot point `installPlugin` at `main`. After the blueprint finishes, replace the plugin with the zip you built. The option values remain.
+Passkeys require JuanMa JWT Auth Pro 1.5.0 or later and PHP 8.2. Install that version from WordPress.org, or upload the [1.5.0 release zip](https://github.com/juanma-wp/juanma-jwt-auth-pro/releases/download/1.5.0/juanma-jwt-auth-pro-1.5.0.zip). `blueprint.json` installs the WordPress.org plugin and writes the localhost passkey settings. `blueprint-passkeys.json` installs the 1.5.0 release zip, so the site has passkeys even if the directory copy has not caught up, and opens JWT Settings. Both set `passkeys_enabled`, `passkey_rp_id` (`localhost`), and `passkey_origins` (`http://localhost:5173` and `http://localhost:8888`) on `jwt_auth_pro_settings`.
 
 ### What the screen does with errors
 
@@ -302,7 +286,7 @@ Local dev is HTTP on `localhost:5173` talking to HTTP on `localhost:8888`. Those
 
 ## Optional Studio Blueprint
 
-The repository's `blueprint.json` can automate plugin installation, the signing secret, CORS, registration settings and sample content. It does not create Maya or Elena. It installs JWT Auth Pro from the directory, which can differ from this guide's tested 1.3.0; use the manual pinned-plugin quick start when reproducing that version. The same blueprint writes passkey settings for localhost. `blueprint-passkeys.json` is the same install with those settings called out, because the directory plugin does not include passkeys yet. Blueprint setup is an alternative to manual import, not an extra step on the same site. See [Studio Blueprints](https://wordpress.studio/docs/blueprints/) and [Passkeys](#passkeys). Configure HTTPS, trust the certificate and create your users as in the quick start. No CLI is required for the manual quick start.
+The repository's `blueprint.json` can automate plugin installation, the signing secret, CORS, registration settings and sample content. It does not create Maya or Elena. It installs JWT Auth Pro from the directory, which can differ from this guide's tested 1.3.0; use the manual pinned-plugin quick start when reproducing that version. The same blueprint writes passkey settings for localhost. `blueprint-passkeys.json` installs the [1.5.0 release zip](https://github.com/juanma-wp/juanma-jwt-auth-pro/releases/download/1.5.0/juanma-jwt-auth-pro-1.5.0.zip), which has included passkeys since 1.5.0, and writes the same settings. Blueprint setup is an alternative to manual import, not an extra step on the same site. See [Studio Blueprints](https://wordpress.studio/docs/blueprints/) and [Passkeys](#passkeys). Configure HTTPS, trust the certificate and create your users as in the quick start. No CLI is required for the manual quick start.
 
 ## Limits
 

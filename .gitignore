@@ -2,6 +2,7 @@ node_modules/
 _site/
 dist/
 .wp-env/
+.wp-env.override.json
 .env.local
 *.log
 .DS_Store

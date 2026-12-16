@@ -58,6 +58,7 @@ To test publishing, sign out and sign in with your Studio administrator, or crea
 - **The catalog is empty:** activate Fieldnote before importing the XML and check that Courses and Lessons exist in WP Admin. Connecting alone does not seed a site.
 - **A student sees no lesson body:** enroll in that course first. A 403 on publishing is expected for Student accounts.
 - **Sign-in works but a reload loses it:** your browser may block the cross-site refresh cookie. Use a browser profile that permits it for this test; private browsing may block it. Starting the frontend on localhost alone does not remove this requirement.
+- **Passkeys do not appear, or the page says this demo cannot use them:** the hosted app and a Studio site are different domains. Password sign-in is the path on that page. See [Passkeys](#passkeys).
 
 ### The refresh cookie across two sites
 
@@ -81,6 +82,70 @@ Keep the terminal open and visit `http://localhost:5173`. In WordPress **Setting
 `npm run dev` starts only the frontend. It does not create WordPress, install plugins, import content or seed users. An empty connection form is expected. Optionally copy `.env.example` to `.env.local` and set `VITE_WP_BASE_URL` to your Studio URL to prefill it. Port 5173 must be free; Vite uses `strictPort` and exits rather than silently switching ports. Stop Vite with Ctrl+C and stop WordPress separately in Studio.
 
 Localhost and `fieldnote.wp.local` are still different sites: the cross-site cookie requirements from the quick start apply here too.
+
+## Passkeys
+
+A passkey signs you in without a password and returns the same access token and refresh cookie as `POST /jwt/v1/token`. Passkeys have been part of [JuanMa JWT Auth Pro](https://github.com/juanma-wp/juanma-jwt-auth-pro) since 1.5.0. The plugin requires PHP 8.2. The 1.3.0 zip this example installs by default is older than that. Passkeys stay off until an administrator enables them.
+
+The browser binds a passkey to a relying party id and to the page that calls `navigator.credentials`. The plugin's default relying party id is the WordPress hostname. The page host must be that id, or a subdomain of it. HTTP is allowed only on localhost. A challenge lasts 120 seconds.
+
+The published app at `https://juanma-wp.github.io` cannot run that ceremony against a WordPress site on another domain, including `https://fieldnote.wp.local`. Fieldnote asks the site for passkey options, compares `publicKey.rpId` with this page, and hides the passkey button when they do not match. Password sign-in stays on the form. The same note appears when the browser has no `PublicKeyCredential`, when the site answers `passkeys_disabled`, or when the installed plugin is older than 1.5.0 and has no `/jwt/v1/passkeys/login/options` route.
+
+### Local run with Studio and Vite
+
+Both sides of the ceremony have to agree on `localhost`, or the app and WordPress have to share a registrable domain. This path uses localhost.
+
+1. Install JuanMa JWT Auth Pro 1.5.0 or later. Use **Plugins → Add New Plugin** in the Studio site and install it from WordPress.org, or upload the [1.5.0 release zip](https://github.com/juanma-wp/juanma-jwt-auth-pro/releases/download/1.5.0/juanma-jwt-auth-pro-1.5.0.zip). Activate it. Studio's PHP must be 8.2 or newer.
+
+2. In **Settings → JuanMa JWT Auth Pro → JWT Settings**, turn passkeys on. Set the relying party id to `localhost`. Set the allowed origins to the Vite origin, one origin per line:
+
+   ```text
+   http://localhost:5173
+   ```
+
+   Those values are stored on the option `jwt_auth_pro_settings`, keys `passkeys_enabled` (`1` or `0`), `passkey_rp_id`, and `passkey_origins`. An empty `passkey_rp_id` means the WordPress hostname. An empty `passkey_origins` means the home and site URL origins, which does not include Vite's port. `passkey_rp_name` is optional and defaults to the site title. A constant wins over the saved value: `JMJAP_PASSKEYS`, `JMJAP_PASSKEY_RP_ID`, `JMJAP_PASSKEY_ORIGINS`.
+
+   The Studio address can stay `https://fieldnote.wp.local`. The relying party check looks at the page, which is Vite on localhost, not at the Studio hostname. In **General Settings → CORS Allowed Origins**, keep `http://localhost:5173` on its own line. CORS and the passkey origin list are different settings.
+
+3. From `courses-members-area/`, with Node.js 22.12+ or a newer supported LTS release, npm, and Git:
+
+   ```bash
+   npm ci
+   npm run dev
+   ```
+
+   Open `http://localhost:5173`. Do not use `127.0.0.1`: that host is not the relying party id `localhost`. Connect the app to the Studio site. Sign in with a WordPress password once. Open **Account**, name the passkey, and choose **Add a passkey**. The browser asks you to verify. Sign out. On the sign-in screen, choose **Sign in with a passkey** and leave the username empty. That is discoverable login. A username limits the prompt to that account.
+
+4. Reload the app. The access token lives only in memory, so the reload calls `/jwt/v1/refresh` with the cookie the passkey sign-in set. Studio on `fieldnote.wp.local` and Vite on `localhost` are different sites, so the browser may drop that cookie. The quick start's cookie notes apply. To see the session come back after a reload, run WordPress on localhost as well (the wp-env path below) or serve the app on the same registrable domain as WordPress.
+
+### Same registrable domain
+
+Set `passkey_rp_id` to the parent domain, for example `example.com`, and put each page origin in `passkey_origins`, for example `https://app.example.com` and `https://example.com`. The page host must be the relying party id or a subdomain of it. `notexample.com` does not match `example.com`. Then the passkey button is shown. The localhost values from the blueprint are for the Vite path, not for this one.
+
+### wp-env
+
+`npm run demo` still installs JuanMa JWT Auth Pro 1.3.0. For passkeys, point this example at 1.5.0 with `courses-members-area/.wp-env.override.json` (that file is gitignored):
+
+```json
+{
+  "plugins": [
+    "https://github.com/juanma-wp/juanma-jwt-auth-pro/releases/download/1.5.0/juanma-jwt-auth-pro-1.5.0.zip",
+    "./wordpress/fieldnote-courses"
+  ]
+}
+```
+
+From `courses-members-area/`, run `npm run wp:start` and `npm run wp:seed`. The seed sets `passkeys_enabled` to `1`, `passkey_rp_id` to `localhost`, and `passkey_origins` to `http://localhost:5173` and `http://localhost:8888`. Then `npm run dev`, and connect to `http://localhost:8888`. Both hosts are `localhost`, so the refresh cookie is same-site and a reload keeps the session.
+
+Since 1.5.0 the plugin reads those option keys. The 1.3.0 demo ignores them, and the sign-in screen asks you to update the plugin. Password sign-in still works.
+
+### Install 1.5.0
+
+Passkeys require JuanMa JWT Auth Pro 1.5.0 or later and PHP 8.2. Install that version from WordPress.org, or upload the [1.5.0 release zip](https://github.com/juanma-wp/juanma-jwt-auth-pro/releases/download/1.5.0/juanma-jwt-auth-pro-1.5.0.zip). `blueprint.json` installs the WordPress.org plugin and writes the localhost passkey settings. `blueprint-passkeys.json` installs the 1.5.0 release zip, so the site has passkeys even if the directory copy has not caught up, and opens JWT Settings. Both set `passkeys_enabled`, `passkey_rp_id` (`localhost`), and `passkey_origins` (`http://localhost:5173` and `http://localhost:8888`) on `jwt_auth_pro_settings`.
+
+### What the screen does with errors
+
+Closing the browser prompt (`NotAllowedError`) says the prompt was closed. An expired or reused challenge (`passkey_challenge`, 400) says to start again. Too many attempts (`passkey_rate_limited`, 429) says to wait. A signature or account the site rejects (`invalid_credentials`, 403) says the passkey does not match an account here.
 
 ## Alternative: Docker and wp-env
 
@@ -176,7 +241,7 @@ Two tokens, two jobs. This matches plugin 1.3.0.
 | Access token (JWT) | 1 hour (`expires_in` 3600 unless `JMJAP_ACCESS_TTL` is set) | JavaScript memory only. It is not written to `localStorage` or `sessionStorage`. | `Authorization: Bearer` on REST requests |
 | Refresh token | 30 days by default | Cookie `wp_jwt_refresh_token`, `HttpOnly`, so page scripts cannot read it | `POST /wp-json/jwt/v1/refresh` |
 
-Login is `POST /wp-json/jwt/v1/token` with `credentials: 'include'`. The JSON body carries `data.access_token`. A reload calls `/jwt/v1/refresh` and then `/jwt/v1/verify`. Logout is `POST /wp-json/jwt/v1/logout`. An access token issued before logout still works until it expires.
+Login is `POST /wp-json/jwt/v1/token` with `credentials: 'include'`. The JSON body carries `data.access_token`. A passkey sign-in, when the site has that feature, is `POST /wp-json/jwt/v1/passkeys/login/verify` and returns the same body and refresh cookie. A reload calls `/jwt/v1/refresh` and then `/jwt/v1/verify`. Logout is `POST /wp-json/jwt/v1/logout`. An access token issued before logout still works until it expires. See [Passkeys](#passkeys).
 
 The signing secret is `JMJAP_SECRET` in wp-config (set by `.wp-env.json` for this local site). When that constant is non-empty it wins over the saved setting.
 
@@ -221,7 +286,7 @@ Local dev is HTTP on `localhost:5173` talking to HTTP on `localhost:8888`. Those
 
 ## Optional Studio Blueprint
 
-The repository's `blueprint.json` can automate plugin installation, the signing secret, CORS, registration settings and sample content. It does not create Maya or Elena. It installs JWT Auth Pro from the directory, which can differ from this guide's tested 1.3.0; use the manual pinned-plugin quick start when reproducing that version. Blueprint setup is an alternative to manual import, not an extra step on the same site. See [Studio Blueprints](https://wordpress.studio/docs/blueprints/). Configure HTTPS, trust the certificate and create your users as in the quick start. No CLI is required for the manual quick start.
+The repository's `blueprint.json` can automate plugin installation, the signing secret, CORS, registration settings and sample content. It does not create Maya or Elena. It installs JWT Auth Pro from the directory, which can differ from this guide's tested 1.3.0; use the manual pinned-plugin quick start when reproducing that version. The same blueprint writes passkey settings for localhost. `blueprint-passkeys.json` installs the [1.5.0 release zip](https://github.com/juanma-wp/juanma-jwt-auth-pro/releases/download/1.5.0/juanma-jwt-auth-pro-1.5.0.zip), which has included passkeys since 1.5.0, and writes the same settings. Blueprint setup is an alternative to manual import, not an extra step on the same site. See [Studio Blueprints](https://wordpress.studio/docs/blueprints/) and [Passkeys](#passkeys). Configure HTTPS, trust the certificate and create your users as in the quick start. No CLI is required for the manual quick start.
 
 ## Limits
 

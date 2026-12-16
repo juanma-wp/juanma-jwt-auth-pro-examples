@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
-import { auth, bootstrapSession, login as loginSession, logout as logoutSession, resetBoot } from '../lib/session'
+import { auth, bootstrapSession, establishSession, login as loginSession, logout as logoutSession, resetBoot } from '../lib/session'
+import { loginWithPasskey as passkeyLogin } from '../lib/passkeys'
 import { verifyRequest, type SessionUser } from '../lib/auth-api'
 
 type AuthState = {
@@ -7,6 +8,7 @@ type AuthState = {
   ready: boolean
   cookieNotice: string | null
   login: (username: string, password: string) => Promise<void>
+  loginWithPasskey: (username?: string) => Promise<void>
   logout: () => Promise<void>
   dismissCookieNotice: () => void
 }
@@ -82,6 +84,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(next)
   }
 
+  async function loginWithPasskey(username?: string) {
+    const next = establishSession(await passkeyLogin(username))
+    userRef.current = next
+    setCookieNotice(null)
+    setUser(next)
+  }
+
   async function logout() {
     await logoutSession()
     userRef.current = null
@@ -95,6 +104,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         ready,
         cookieNotice,
         login,
+        loginWithPasskey,
         logout,
         dismissCookieNotice: () => setCookieNotice(null),
       }}

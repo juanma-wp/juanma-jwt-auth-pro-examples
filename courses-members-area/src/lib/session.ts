@@ -1,6 +1,6 @@
 import { refreshFailureNotice } from '@wp-connect'
 import { crossSiteLoginKey, debugLog } from './config'
-import { createAuthCoordinator } from './coordinator'
+import { createAuthCoordinator, type TokenBundle } from './coordinator'
 import { loginRequest, logoutRequest, refreshRequest, verifyRequest, type SessionUser } from './auth-api'
 import { ApiError } from './errors'
 import { readClaims } from './jwt'
@@ -81,12 +81,15 @@ export function bootstrapSession(): Promise<BootResult> {
   return boot
 }
 
-export async function login(username: string, password: string): Promise<SessionUser> {
-  const result = await loginRequest(username, password)
+export function establishSession(result: { token: TokenBundle; user: SessionUser }): SessionUser {
   auth.setSession(result.token)
   noteToken(result.token.accessToken)
   markCrossSiteLogin()
   return result.user
+}
+
+export async function login(username: string, password: string): Promise<SessionUser> {
+  return establishSession(await loginRequest(username, password))
 }
 
 export async function logout(): Promise<void> {

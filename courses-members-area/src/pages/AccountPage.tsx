@@ -1,5 +1,6 @@
 import { FormEvent, useEffect, useState } from 'react'
 import { errorMessage, getMe, updateMe, type Me } from '../api/courses'
+import { PasskeyManager } from '../components/PasskeyManager'
 import { roleLabel, useAuth } from '../context/AuthContext'
 
 export default function AccountPage() {
@@ -85,6 +86,7 @@ export default function AccountPage() {
           </button>
         </div>
       </form>
+      <PasskeyManager />
     </div>
   )
 }

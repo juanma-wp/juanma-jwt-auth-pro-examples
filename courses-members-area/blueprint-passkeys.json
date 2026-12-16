@@ -1,0 +1,63 @@
+{
+  "$schema": "https://playground.wordpress.net/blueprint-schema.json",
+  "meta": {
+    "title": "Fieldnote with passkeys from JuanMa JWT Auth Pro main",
+    "description": "Enables passkeys for http://localhost and installs Fieldnote. There is no installable zip of GitHub main yet, so this blueprint still installs the WordPress.org plugin, which does not include passkeys. Checked 2026-12-16: https://github.com/juanma-wp/juanma-jwt-auth-pro/archive/refs/heads/main.zip is a source archive (plugin nested at plugin/juanma-jwt-auth-pro/, no vendor-prefixed/autoload.php). The newest release zip, https://github.com/juanma-wp/juanma-jwt-auth-pro/releases/download/1.4.2/juanma-jwt-auth-pro-1.4.2.zip, has no passkey code. The package workflow does not publish its build artifact. Build main with sh bin/build-plugin.sh and upload build/juanma-jwt-auth-pro.zip over the directory plugin. The runPHP step still sets jwt_auth_pro_settings passkeys_enabled, passkey_rp_id, and passkey_origins. See the Passkeys section of the example README.",
+    "author": "juanma-wp",
+    "categories": ["Development"]
+  },
+  "landingPage": "/wp-admin/options-general.php?page=juanma-jwt-auth-pro&tab=jwt",
+  "login": true,
+  "preferredVersions": {
+    "php": "8.3",
+    "wp": "latest"
+  },
+  "steps": [
+    {
+      "step": "installPlugin",
+      "pluginData": {
+        "resource": "wordpress.org/plugins",
+        "slug": "juanma-jwt-auth-pro"
+      },
+      "options": {
+        "activate": true
+      }
+    },
+    {
+      "step": "installPlugin",
+      "pluginData": {
+        "resource": "url",
+        "url": "https://github.com/juanma-wp/juanma-jwt-auth-pro-examples/releases/download/fieldnote-courses-1.2.0/fieldnote-courses.zip"
+      },
+      "options": {
+        "activate": true
+      }
+    },
+    {
+      "step": "setSiteOptions",
+      "options": {
+        "blogname": "Fieldnote",
+        "blogdescription": "Members courses for people who make things.",
+        "permalink_structure": "/%postname%/",
+        "users_can_register": 1,
+        "default_role": "student",
+        "jwt_auth_pro_general_settings": {
+          "cors_enabled": true,
+          "cors_allowed_origins": "https://juanma-wp.github.io\nhttp://localhost:5173",
+          "debug_mode": false
+        }
+      }
+    },
+    {
+      "step": "runPHP",
+      "code": "<?php require_once '/wordpress/wp-load.php'; $settings = get_option( 'jwt_auth_pro_settings', array() ); if ( ! is_array( $settings ) ) { $settings = array(); } if ( empty( $settings['secret_key'] ) || strlen( $settings['secret_key'] ) < 32 ) { $settings['secret_key'] = wp_generate_password( 64, false ); } $settings['access_token_expiry'] = $settings['access_token_expiry'] ?? 3600; $settings['refresh_token_expiry'] = $settings['refresh_token_expiry'] ?? 2592000; $settings['passkeys_enabled'] = 1; $settings['passkey_rp_id'] = 'localhost'; $settings['passkey_origins'] = 'http://localhost:5173' . chr(10) . 'http://localhost:8888'; update_option( 'jwt_auth_pro_settings', $settings ); flush_rewrite_rules( true );"
+    },
+    {
+      "step": "importWxr",
+      "file": {
+        "resource": "url",
+        "url": "https://raw.githubusercontent.com/juanma-wp/juanma-jwt-auth-pro-examples/main/courses-members-area/wordpress/fieldnote-courses/sample/fieldnote-sample.xml"
+      }
+    }
+  ]
+}

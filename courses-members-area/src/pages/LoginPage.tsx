@@ -1,6 +1,7 @@
 import { FormEvent, useState } from 'react'
 import { Link, Navigate, useSearchParams } from 'react-router-dom'
 import { safeNext } from '../components/Protected'
+import { PasskeySignIn } from '../components/PasskeySignIn'
 import { useAuth } from '../context/AuthContext'
 import { appUrl } from '../lib/config'
 import { isApiError } from '../lib/errors'
@@ -18,7 +19,7 @@ function wpLoginUrl(action: 'register' | 'lostpassword', next: string): string {
 }
 
 export default function LoginPage() {
-  const { user, login } = useAuth()
+  const { user, login, loginWithPasskey } = useAuth()
   const [params] = useSearchParams()
   const next = safeNext(params.get('next'))
   const [username, setUsername] = useState('')
@@ -101,6 +102,7 @@ export default function LoginPage() {
             {pending ? 'Signing in…' : 'Sign in'}
           </button>
         </form>
+        <PasskeySignIn loginWithPasskey={loginWithPasskey} />
         <p className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm">
           <a className="font-medium text-moss underline-offset-4 hover:underline" href={wpLoginUrl('register', 'registered=1')}>
             Create account

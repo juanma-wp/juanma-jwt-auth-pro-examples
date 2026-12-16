@@ -66,7 +66,8 @@ body {
 }
 
 .btn-primary:disabled,
-.btn-secondary:disabled {
+.btn-secondary:disabled,
+.btn-ghost:disabled {
   opacity: 0.55;
   cursor: not-allowed;
 }

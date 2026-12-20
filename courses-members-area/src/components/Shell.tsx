@@ -1,6 +1,7 @@
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import { Mark } from './Mark'
+import { PasskeyPairingNudge } from './PasskeyPairingNudge'
 import { roleLabel, useAuth } from '../context/AuthContext'
 import { readClaims } from '../lib/jwt'
 import { auth } from '../lib/session'
@@ -78,6 +79,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
             </button>
           </p>
         )}
+        <PasskeyPairingNudge />
         {children}
       </main>
       <footer className="mx-auto max-w-6xl px-5 pb-10 text-sm text-mute">

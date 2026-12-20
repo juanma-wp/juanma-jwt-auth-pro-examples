@@ -11,6 +11,11 @@ export const siteStorageKey = 'fieldnote.wpUrl'
 
 export const crossSiteLoginKey = 'fieldnote.crossSiteLogin'
 
+/** Tab-scoped flag so a reload can still offer the passkey pairing prompt after Email OTP. */
+export const emailOtpLoginKey = 'fieldnote.emailOtpLogin'
+
+export const passkeyNudgeDismissedKey = 'fieldnote.passkeyNudgeDismissed'
+
 export function debugLog(message: string, extra?: unknown): void {
   if (!debugEnabled) return
   if (extra === undefined) {

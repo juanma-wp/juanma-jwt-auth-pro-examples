@@ -1,7 +1,8 @@
 import { refreshFailureNotice } from '@wp-connect'
-import { crossSiteLoginKey, debugLog } from './config'
+import { crossSiteLoginKey, debugLog, emailOtpLoginKey, passkeyNudgeDismissedKey } from './config'
 import { createAuthCoordinator, type TokenBundle } from './coordinator'
 import { loginRequest, logoutRequest, refreshRequest, verifyRequest, type SessionUser } from './auth-api'
+import { verifyEmailOtp } from './email-otp'
 import { ApiError } from './errors'
 import { readClaims } from './jwt'
 import { getSite } from './site'
@@ -89,7 +90,36 @@ export function establishSession(result: { token: TokenBundle; user: SessionUser
 }
 
 export async function login(username: string, password: string): Promise<SessionUser> {
+  clearEmailOtpLogin()
   return establishSession(await loginRequest(username, password))
+}
+
+export async function loginWithEmailOtp(email: string, code: string): Promise<SessionUser> {
+  const user = establishSession(await verifyEmailOtp(email, code))
+  markEmailOtpLogin()
+  return user
+}
+
+export function signedInWithEmailOtp(): boolean {
+  return sessionStorage.getItem(emailOtpLoginKey) === '1'
+}
+
+export function markEmailOtpLogin(): void {
+  sessionStorage.setItem(emailOtpLoginKey, '1')
+  sessionStorage.removeItem(passkeyNudgeDismissedKey)
+}
+
+export function clearEmailOtpLogin(): void {
+  sessionStorage.removeItem(emailOtpLoginKey)
+  sessionStorage.removeItem(passkeyNudgeDismissedKey)
+}
+
+export function passkeyNudgeDismissed(): boolean {
+  return sessionStorage.getItem(passkeyNudgeDismissedKey) === '1'
+}
+
+export function dismissPasskeyNudge(): void {
+  sessionStorage.setItem(passkeyNudgeDismissedKey, '1')
 }
 
 export async function logout(): Promise<void> {
@@ -100,5 +130,6 @@ export async function logout(): Promise<void> {
   } finally {
     auth.signOutLocal()
     sessionStorage.removeItem(crossSiteLoginKey)
+    clearEmailOtpLogin()
   }
 }

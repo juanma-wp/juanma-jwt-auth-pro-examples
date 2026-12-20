@@ -1,10 +1,11 @@
 import { FormEvent, useState } from 'react'
 import { Link, Navigate, useSearchParams } from 'react-router-dom'
+import { EmailOtpSignIn } from '../components/EmailOtpSignIn'
 import { safeNext } from '../components/Protected'
 import { PasskeySignIn } from '../components/PasskeySignIn'
 import { useAuth } from '../context/AuthContext'
 import { appUrl } from '../lib/config'
-import { isApiError } from '../lib/errors'
+import { passwordLoginErrorMessage } from '../lib/email-otp'
 import { getSite } from '../lib/site'
 
 function wpLoginUrl(action: 'register' | 'lostpassword', next: string): string {
@@ -19,7 +20,7 @@ function wpLoginUrl(action: 'register' | 'lostpassword', next: string): string {
 }
 
 export default function LoginPage() {
-  const { user, login, loginWithPasskey } = useAuth()
+  const { user, login, loginWithPasskey, loginWithEmailOtp } = useAuth()
   const [params] = useSearchParams()
   const next = safeNext(params.get('next'))
   const [username, setUsername] = useState('')
@@ -38,7 +39,7 @@ export default function LoginPage() {
     try {
       await login(username.trim(), password)
     } catch (err) {
-      setError(isApiError(err) ? err.message : 'Sign-in failed')
+      setError(passwordLoginErrorMessage(err))
     } finally {
       setPending(false)
     }
@@ -70,7 +71,7 @@ export default function LoginPage() {
             If an account matches, WordPress sent a reset link. That link opens wp-login.php to choose a new password. Then sign in here.
           </p>
         )}
-        <p className="mb-4 text-sm text-mute">Use a WordPress username and password from the site you connected. Studio’s automatic WP Admin login does not supply a password; set one in Users → Profile if needed.</p>
+        <p className="mb-4 text-sm text-mute">Use a WordPress username and password from the site you connected, or sign in with an email code or a passkey. Studio’s automatic WP Admin login does not supply a password; set one in Users → Profile if needed.</p>
         <form onSubmit={(event) => void onSubmit(event)} className="space-y-4">
           <label className="field">
             <span>Username</span>
@@ -102,6 +103,7 @@ export default function LoginPage() {
             {pending ? 'Signing in…' : 'Sign in'}
           </button>
         </form>
+        <EmailOtpSignIn loginWithEmailOtp={loginWithEmailOtp} />
         <PasskeySignIn loginWithPasskey={loginWithPasskey} />
         <p className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm">
           <a className="font-medium text-moss underline-offset-4 hover:underline" href={wpLoginUrl('register', 'registered=1')}>
@@ -118,11 +120,11 @@ export default function LoginPage() {
           <dl className="mt-3 space-y-2">
             <div>
               <dt className="text-xs uppercase tracking-wide">Student</dt>
-              <dd className="font-medium text-ink">maya · studio-maya-demo</dd>
+              <dd className="font-medium text-ink">maya · studio-maya-demo · maya@fieldnote.local</dd>
             </div>
             <div>
               <dt className="text-xs uppercase tracking-wide">Instructor</dt>
-              <dd className="font-medium text-ink">elena · studio-elena-demo</dd>
+              <dd className="font-medium text-ink">elena · studio-elena-demo · elena@fieldnote.local</dd>
             </div>
           </dl>
         </aside>

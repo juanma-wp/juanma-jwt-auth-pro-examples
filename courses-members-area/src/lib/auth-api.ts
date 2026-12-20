@@ -61,7 +61,15 @@ export async function loginRequest(username: string, password: string): Promise<
     headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
     body: JSON.stringify({ username, password }),
   })
-  if (!response.ok) await fail(response, 'Sign-in failed')
+  if (!response.ok) {
+    const body = await readJson(response)
+    const parsed = readErrorBody(body, 'Sign-in failed')
+    const message =
+      parsed.code === 'password_login_disabled'
+        ? 'Password sign-in is turned off on this site. Sign in with an email code or a passkey.'
+        : parsed.message
+    throw new ApiError(message, response.status, parsed.code, parsed.hint)
+  }
   const data = unwrap(await readJson(response))
   const accessToken = typeof data.access_token === 'string' ? data.access_token : ''
   const expiresIn = typeof data.expires_in === 'number' ? data.expires_in : 3600

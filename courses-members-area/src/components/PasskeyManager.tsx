@@ -43,6 +43,7 @@ export function PasskeyManager() {
     try {
       const created = await registerPasskey(name.trim() || 'This device')
       setRows((current) => [created, ...(current ?? []).filter((row) => row.id !== created.id)])
+      window.dispatchEvent(new Event('fieldnote:passkeys-changed'))
       setDrafts((current) => ({ ...current, [created.id]: created.name }))
       setName('')
       setMessage('Passkey saved.')
@@ -77,6 +78,7 @@ export function PasskeyManager() {
     try {
       await deletePasskey(id)
       setRows((current) => (current ?? []).filter((row) => row.id !== id))
+      window.dispatchEvent(new Event('fieldnote:passkeys-changed'))
       setRemoving(null)
       setMessage('Passkey removed.')
     } catch (err) {

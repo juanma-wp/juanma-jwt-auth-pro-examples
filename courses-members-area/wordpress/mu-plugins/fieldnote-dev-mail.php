@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name: Fieldnote dev mail log
- * Description: Local development only. Copies outgoing mail into wp-content/mu-plugins/mail-log so registration and password-reset messages can be read without SMTP. Does nothing when WP_ENVIRONMENT_TYPE is production or staging.
+ * Description: Local development only. Copies outgoing mail into wp-content/mu-plugins/mail-log so registration, password-reset, and Email OTP messages can be read without SMTP. Does nothing when WP_ENVIRONMENT_TYPE is production or staging.
  *
  * @package Fieldnote
  */

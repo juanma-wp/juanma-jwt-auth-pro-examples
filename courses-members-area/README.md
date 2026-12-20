@@ -2,7 +2,7 @@
 
 A members' studio for short practical courses. Anyone can browse the catalog. Lesson text is included in the REST response only for a student enrolled in that course, or for a teacher. Teachers publish through the core REST API. Students who try get WordPress's own 403.
 
-Sign-in is [JuanMa JWT Auth Pro](https://github.com/juanma-wp/juanma-jwt-auth-pro) **1.3.0** ([WordPress.org](https://wordpress.org/plugins/juanma-jwt-auth-pro/)). Courses, lessons, and profile use `/wp/v2`. Two small routes under `fieldnote/v1` save enrollment and progress, because core cannot check those values.
+Sign-in is [JuanMa JWT Auth Pro](https://github.com/juanma-wp/juanma-jwt-auth-pro) **1.6.0** ([WordPress.org](https://wordpress.org/plugins/juanma-jwt-auth-pro/)). Courses, lessons, and profile use `/wp/v2`. Two small routes under `fieldnote/v1` save enrollment and progress, because core cannot check those values. Password, passkey, and email one-time-code sign-in all return the same access token and HttpOnly refresh cookie.
 
 ## Quick start
 
@@ -18,7 +18,7 @@ Accept the system prompt to configure the local domain. Complete certificate tru
 
 ### 2. Install both plugins and configure JWT
 
-Download the installable [JWT Auth Pro 1.3.0 zip](https://downloads.wordpress.org/plugin/juanma-jwt-auth-pro.1.3.0.zip) and [Fieldnote plugin zip](https://juanma-wp.github.io/juanma-jwt-auth-pro-examples/courses-members-area/fieldnote-courses.zip). In this site's WP Admin, use **Plugins → Add New Plugin → Upload Plugin** for each zip and activate both. The GitHub source-code zip is not the installable plugin. Fieldnote activation creates the Student and Teacher roles and the course and lesson post types.
+Download the installable [JWT Auth Pro 1.6.0 zip](https://downloads.wordpress.org/plugin/juanma-jwt-auth-pro.1.6.0.zip) and [Fieldnote plugin zip](https://juanma-wp.github.io/juanma-jwt-auth-pro-examples/courses-members-area/fieldnote-courses.zip). In this site's WP Admin, use **Plugins → Add New Plugin → Upload Plugin** for each zip and activate both. The GitHub source-code zip is not the installable plugin. Fieldnote activation creates the Student and Teacher roles and the course and lesson post types.
 
 In **Settings → JuanMa JWT Auth Pro → JWT Settings**, choose **Generate New Secret**, then **Save Changes**. Keep the secret in WordPress. If `JMJAP_SECRET` is already configured in `wp-config.php`, it takes precedence over this saved value.
 
@@ -59,6 +59,7 @@ To test publishing, sign out and sign in with your Studio administrator, or crea
 - **A student sees no lesson body:** enroll in that course first. A 403 on publishing is expected for Student accounts.
 - **Sign-in works but a reload loses it:** your browser may block the cross-site refresh cookie. Use a browser profile that permits it for this test; private browsing may block it. Starting the frontend on localhost alone does not remove this requirement.
 - **Passkeys do not appear, or the page says this demo cannot use them:** the hosted app and a Studio site are different domains. Password sign-in is the path on that page. See [Passkeys](#passkeys).
+- **Email OTP does not send a code:** enable **Email sign-in** under Settings → JuanMa JWT Auth Pro, and use a Student or Teacher account. Administrators (`manage_options`) are excluded by default. See [Email OTP](#email-otp).
 
 ### The refresh cookie across two sites
 
@@ -85,7 +86,7 @@ Localhost and `fieldnote.wp.local` are still different sites: the cross-site coo
 
 ## Passkeys
 
-A passkey signs you in without a password and returns the same access token and refresh cookie as `POST /jwt/v1/token`. Passkeys have been part of [JuanMa JWT Auth Pro](https://github.com/juanma-wp/juanma-jwt-auth-pro) since 1.5.0. The plugin requires PHP 8.2. The 1.3.0 zip this example installs by default is older than that. Passkeys stay off until an administrator enables them.
+A passkey signs you in without a password and returns the same access token and refresh cookie as `POST /jwt/v1/token`. Passkeys have been part of [JuanMa JWT Auth Pro](https://github.com/juanma-wp/juanma-jwt-auth-pro) since 1.5.0. The plugin requires PHP 8.2. This example now installs 1.6.0, which also includes Email OTP. Passkeys stay off until an administrator enables them.
 
 The browser binds a passkey to a relying party id and to the page that calls `navigator.credentials`. The plugin's default relying party id is the WordPress hostname. The page host must be that id, or a subdomain of it. HTTP is allowed only on localhost. A challenge lasts 120 seconds.
 
@@ -95,7 +96,7 @@ The published app at `https://juanma-wp.github.io` cannot run that ceremony agai
 
 Both sides of the ceremony have to agree on `localhost`, or the app and WordPress have to share a registrable domain. This path uses localhost.
 
-1. Install JuanMa JWT Auth Pro 1.5.0 or later. Use **Plugins → Add New Plugin** in the Studio site and install it from WordPress.org, or upload the [1.5.0 release zip](https://github.com/juanma-wp/juanma-jwt-auth-pro/releases/download/1.5.0/juanma-jwt-auth-pro-1.5.0.zip). Activate it. Studio's PHP must be 8.2 or newer.
+1. Install JuanMa JWT Auth Pro 1.6.0 or later. Use **Plugins → Add New Plugin** in the Studio site and install it from WordPress.org, or upload the [1.6.0 release zip](https://github.com/juanma-wp/juanma-jwt-auth-pro/releases/download/1.6.0/juanma-jwt-auth-pro-1.6.0.zip). Activate it. Studio's PHP must be 8.2 or newer.
 
 2. In **Settings → JuanMa JWT Auth Pro → JWT Settings**, turn passkeys on. Set the relying party id to `localhost`. Set the allowed origins to the Vite origin, one origin per line:
 
@@ -124,28 +125,46 @@ Set `passkey_rp_id` to the parent domain, for example `example.com`, and put eac
 
 ### wp-env
 
-`npm run demo` still installs JuanMa JWT Auth Pro 1.3.0. For passkeys, point this example at 1.5.0 with `courses-members-area/.wp-env.override.json` (that file is gitignored):
+`npm run demo` installs JuanMa JWT Auth Pro 1.6.0. From `courses-members-area/`, run `npm run wp:start` and `npm run wp:seed`. The seed sets `passkeys_enabled` to `1`, `passkey_rp_id` to `localhost`, `passkey_origins` to `http://localhost:5173` and `http://localhost:8888`, and `email_otp_enabled` to `1`. Then `npm run dev`, and connect to `http://localhost:8888`. Both hosts are `localhost`, so the refresh cookie is same-site and a reload keeps the session.
 
-```json
-{
-  "plugins": [
-    "https://github.com/juanma-wp/juanma-jwt-auth-pro/releases/download/1.5.0/juanma-jwt-auth-pro-1.5.0.zip",
-    "./wordpress/fieldnote-courses"
-  ]
-}
-```
+### Install 1.6.0
 
-From `courses-members-area/`, run `npm run wp:start` and `npm run wp:seed`. The seed sets `passkeys_enabled` to `1`, `passkey_rp_id` to `localhost`, and `passkey_origins` to `http://localhost:5173` and `http://localhost:8888`. Then `npm run dev`, and connect to `http://localhost:8888`. Both hosts are `localhost`, so the refresh cookie is same-site and a reload keeps the session.
-
-Since 1.5.0 the plugin reads those option keys. The 1.3.0 demo ignores them, and the sign-in screen asks you to update the plugin. Password sign-in still works.
-
-### Install 1.5.0
-
-Passkeys require JuanMa JWT Auth Pro 1.5.0 or later and PHP 8.2. Install that version from WordPress.org, or upload the [1.5.0 release zip](https://github.com/juanma-wp/juanma-jwt-auth-pro/releases/download/1.5.0/juanma-jwt-auth-pro-1.5.0.zip). `blueprint.json` installs the WordPress.org plugin and writes the localhost passkey settings. `blueprint-passkeys.json` installs the 1.5.0 release zip, so the site has passkeys even if the directory copy has not caught up, and opens JWT Settings. Both set `passkeys_enabled`, `passkey_rp_id` (`localhost`), and `passkey_origins` (`http://localhost:5173` and `http://localhost:8888`) on `jwt_auth_pro_settings`.
+Passkeys require JuanMa JWT Auth Pro 1.5.0 or later. Email OTP requires 1.6.0. PHP 8.2 is required. Install that version from WordPress.org, or upload the [1.6.0 release zip](https://github.com/juanma-wp/juanma-jwt-auth-pro/releases/download/1.6.0/juanma-jwt-auth-pro-1.6.0.zip). `blueprint.json` installs the WordPress.org plugin and writes the localhost passkey settings plus `email_otp_enabled`. `blueprint-passkeys.json` installs the 1.6.0 release zip, so the site has passkeys and email codes even if the directory copy has not caught up, and opens JWT Settings. Both set `passkeys_enabled`, `passkey_rp_id` (`localhost`), `passkey_origins` (`http://localhost:5173` and `http://localhost:8888`), and `email_otp_enabled` (`1`) on `jwt_auth_pro_settings`. The signing secret is generated when missing; it is never a hardcoded constant.
 
 ### What the screen does with errors
 
 Closing the browser prompt (`NotAllowedError`) says the prompt was closed. An expired or reused challenge (`passkey_challenge`, 400) says to start again. Too many attempts (`passkey_rate_limited`, 429) says to wait. A signature or account the site rejects (`invalid_credentials`, 403) says the passkey does not match an account here.
+
+## Email OTP
+
+Email one-time codes arrived in JuanMa JWT Auth Pro 1.6.0. An existing user requests a numeric code at `POST /jwt/v1/otp/request` and exchanges it at `POST /jwt/v1/otp/verify`. A successful verify returns the same access token and `wp_jwt_refresh_token` cookie as a password or passkey login. The plugin does not create accounts, and the login does not set a WordPress auth cookie. Email sign-in stays off until an administrator enables it, or until `JMJAP_EMAIL_OTP` is set in `wp-config.php`.
+
+The Fieldnote sign-in screen offers **Sign in with an email code** next to password and passkey sign-in:
+
+1. Enter the account email and choose **Send sign-in code**.
+2. The next step always shows the same confirmation, including for an unknown address, so the form does not reveal whether an account exists.
+3. Enter the code. Leading zeros are kept: the field is text, not a number. Choose **Verify and sign in**.
+4. A 60-second cooldown applies before **Resend code**. **Use a different email** returns to the first step.
+
+After an email-code sign-in, if this page can use passkeys and the account has none yet, Fieldnote shows a dismissible prompt to register a passkey in My Account. The next visit can then use one tap, without waiting for another email. The hosted GitHub Pages passkey explanation is unchanged: that origin still cannot run a ceremony against a WordPress site on another domain.
+
+### Who can use Email OTP
+
+Accounts that can `manage_options`, including WordPress administrators, are excluded by default. A mailbox compromise then cannot skip `wp-login.php` protections such as two-factor authentication. Opt an administrator in with the `juanma_jwt_auth_pro_email_otp_user_allowed` filter. Fieldnote Student and Teacher accounts do not have `manage_options`, so the Docker demo users `maya` (`maya@fieldnote.local`) and `elena` (`elena@fieldnote.local`) can sign in with Email OTP out of the box. Use those accounts, not the site administrator, when testing this flow.
+
+### Reading the code locally
+
+On Docker / wp-env, `wordpress/mu-plugins/fieldnote-dev-mail.php` is mounted and writes each `wp_mail` into `wordpress/mu-plugins/mail-log/` when `WP_ENVIRONMENT_TYPE` is `local` or `development`. Request a code, then open the newest `.eml` in that folder. The message body contains the 6-digit code.
+
+On WordPress Studio, configure Studio's mail capture (or another local mail catcher) before requesting a code. Installing Fieldnote does not install the Docker mail log.
+
+A malformed address is `400 invalid_email`. The feature being off is `403 email_otp_disabled`. A missing signing secret is `500 email_otp_not_configured`. A wrong, expired, missing, used, or exhausted code is `401 invalid_otp`. Too many requests or verifies is `429 email_otp_rate_limited`.
+
+### Full passwordless mode
+
+`JMJAP_DISABLE_PASSWORD_LOGIN` in `wp-config.php`, or the matching settings checkbox (`disable_password_login`), makes `POST /jwt/v1/token` return `403 password_login_disabled` without checking the password. Passkeys, email codes, refresh, and sessions keep working. `wp-login.php` is unchanged, so this does not lock anyone out of wp-admin. Fieldnote maps that error to a message that steers the user to an email code or a passkey. Turn on email codes or passkeys before disabling password login, or the app has no way to sign in.
+
+Settings on `jwt_auth_pro_settings`: `email_otp_enabled` (default off), `email_otp_ttl` (default 600 seconds, clamped 60–900), `email_otp_length` (default 6; 6 or 8), `disable_password_login` (default off). Constants: `JMJAP_EMAIL_OTP`, `JMJAP_EMAIL_OTP_TTL`, `JMJAP_EMAIL_OTP_LENGTH`, `JMJAP_DISABLE_PASSWORD_LOGIN`.
 
 ## Alternative: Docker and wp-env
 
@@ -155,9 +174,9 @@ Closing the browser prompt (`NotAllowedError`) says the prompt was closed. An ex
 npm run demo
 ```
 
-This starts WordPress on `http://localhost:8888`, installs JWT Auth Pro 1.3.0 and Fieldnote, seeds courses and users, and starts the frontend on `http://localhost:5173` with that backend explicitly selected. Stop an existing frontend on 5173 first. If this browser remembers another backend, use the app's WordPress settings to connect to `http://localhost:8888`.
+This starts WordPress on `http://localhost:8888`, installs JWT Auth Pro 1.6.0 and Fieldnote, seeds courses and users, and starts the frontend on `http://localhost:5173` with that backend explicitly selected. Stop an existing frontend on 5173 first. If this browser remembers another backend, use the app's WordPress settings to connect to `http://localhost:8888`.
 
-**Docker-only users:** Student `maya` / `studio-maya-demo`; Teacher `elena` / `studio-elena-demo`. They are created by the seed, never by Studio or the published frontend. The seed enrolls Maya in two courses and preserves passwords of existing users on later runs. The signing secret in `.wp-env.json` is a development placeholder.
+**Docker-only users:** Student `maya` / `studio-maya-demo` / `maya@fieldnote.local`; Teacher `elena` / `studio-elena-demo` / `elena@fieldnote.local`. They are created by the seed, never by Studio or the published frontend. The seed enrolls Maya in two courses and preserves passwords of existing users on later runs. Those Student and Teacher accounts can use Email OTP. The signing secret in `.wp-env.json` is a development placeholder.
 
 Stop Vite with Ctrl+C, then run `npm run wp:stop` from this example folder. `wp:start`, `wp:seed` and the file-based mail log belong to this Docker path. Do not run `scripts/seed.sh` to configure Studio: it invokes Docker's `wp-env run cli`. The PHP and Playground runtimes of wp-env cannot run that command.
 
@@ -169,7 +188,7 @@ The quick start creates users directly in WP Admin and needs no mail delivery. T
 
 For Studio, configure and verify mail delivery or capture before testing those email flows. Installing Fieldnote or importing its sample XML does not install the Docker mail log. You can continue testing sign-in with a password set by an administrator.
 
-For Docker, `wordpress/mu-plugins/fieldnote-dev-mail.php` is mounted by `.wp-env.json` and writes messages under `wordpress/mu-plugins/mail-log/` on your machine for local/development environments. It captures mail instead of delivering it; open the newest `.eml` for the password link.
+For Docker, `wordpress/mu-plugins/fieldnote-dev-mail.php` is mounted by `.wp-env.json` and writes messages under `wordpress/mu-plugins/mail-log/` on your machine for local/development environments. It captures mail instead of delivering it; open the newest `.eml` for the password link or the Email OTP code.
 
 After registration or a reset, return to Fieldnote and sign in there. WordPress may keep you on its own host. Its wp-admin cookie does not sign you in to the app.
 
@@ -234,14 +253,14 @@ Profile name and bio are `POST /wp/v2/users/me`. There is no route whose only jo
 
 ## Sign-in
 
-Two tokens, two jobs. This matches plugin 1.3.0.
+Two tokens, two jobs. This matches plugin 1.6.0.
 
 | Token | Lifetime | Where it lives | Used for |
 | --- | --- | --- | --- |
 | Access token (JWT) | 1 hour (`expires_in` 3600 unless `JMJAP_ACCESS_TTL` is set) | JavaScript memory only. It is not written to `localStorage` or `sessionStorage`. | `Authorization: Bearer` on REST requests |
 | Refresh token | 30 days by default | Cookie `wp_jwt_refresh_token`, `HttpOnly`, so page scripts cannot read it | `POST /wp-json/jwt/v1/refresh` |
 
-Login is `POST /wp-json/jwt/v1/token` with `credentials: 'include'`. The JSON body carries `data.access_token`. A passkey sign-in, when the site has that feature, is `POST /wp-json/jwt/v1/passkeys/login/verify` and returns the same body and refresh cookie. A reload calls `/jwt/v1/refresh` and then `/jwt/v1/verify`. Logout is `POST /wp-json/jwt/v1/logout`. An access token issued before logout still works until it expires. See [Passkeys](#passkeys).
+Login is `POST /wp-json/jwt/v1/token` with `credentials: 'include'`. The JSON body carries `data.access_token`. A passkey sign-in, when the site has that feature, is `POST /wp-json/jwt/v1/passkeys/login/verify` and returns the same body and refresh cookie. An email-code sign-in is `POST /wp-json/jwt/v1/otp/request` followed by `POST /wp-json/jwt/v1/otp/verify`. A reload calls `/jwt/v1/refresh` and then `/jwt/v1/verify`. Logout is `POST /wp-json/jwt/v1/logout`. An access token issued before logout still works until it expires. See [Passkeys](#passkeys) and [Email OTP](#email-otp).
 
 The signing secret is `JMJAP_SECRET` in wp-config (set by `.wp-env.json` for this local site). When that constant is non-empty it wins over the saved setting.
 
@@ -286,7 +305,7 @@ Local dev is HTTP on `localhost:5173` talking to HTTP on `localhost:8888`. Those
 
 ## Optional Studio Blueprint
 
-The repository's `blueprint.json` can automate plugin installation, the signing secret, CORS, registration settings and sample content. It does not create Maya or Elena. It installs JWT Auth Pro from the directory, which can differ from this guide's tested 1.3.0; use the manual pinned-plugin quick start when reproducing that version. The same blueprint writes passkey settings for localhost. `blueprint-passkeys.json` installs the [1.5.0 release zip](https://github.com/juanma-wp/juanma-jwt-auth-pro/releases/download/1.5.0/juanma-jwt-auth-pro-1.5.0.zip), which has included passkeys since 1.5.0, and writes the same settings. Blueprint setup is an alternative to manual import, not an extra step on the same site. See [Studio Blueprints](https://wordpress.studio/docs/blueprints/) and [Passkeys](#passkeys). Configure HTTPS, trust the certificate and create your users as in the quick start. No CLI is required for the manual quick start.
+The repository's `blueprint.json` can automate plugin installation, the signing secret, CORS, registration settings and sample content. It does not create Maya or Elena. It installs JWT Auth Pro from the WordPress.org directory (1.6.0 at the time of this change) and writes passkey settings plus `email_otp_enabled` for localhost. `blueprint-passkeys.json` installs the [1.6.0 release zip](https://github.com/juanma-wp/juanma-jwt-auth-pro/releases/download/1.6.0/juanma-jwt-auth-pro-1.6.0.zip) and writes the same settings. Both generate a signing secret when one is missing. Blueprint setup is an alternative to manual import, not an extra step on the same site. See [Studio Blueprints](https://wordpress.studio/docs/blueprints/), [Passkeys](#passkeys), and [Email OTP](#email-otp). Configure HTTPS, trust the certificate and create your users as in the quick start. No CLI is required for the manual quick start.
 
 ## Limits
 
@@ -301,8 +320,8 @@ Set `VITE_DEBUG=true` in `.env.local`. The console then logs refresh and retry e
 
 ## Plugin version
 
-WordPress is installed from the 1.3.0 zip:
+WordPress is installed from the 1.6.0 zip:
 
-`https://downloads.wordpress.org/plugin/juanma-jwt-auth-pro.1.3.0.zip`
+`https://downloads.wordpress.org/plugin/juanma-jwt-auth-pro.1.6.0.zip`
 
-Cookie defaults, the CORS option shape, rotation, `sub`, and refresh revocation on `wp_set_password` were checked against that tag.
+Cookie defaults, the CORS option shape, rotation, `sub`, refresh revocation on `wp_set_password`, passkeys, and Email OTP were checked against that tag.

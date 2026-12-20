@@ -31,6 +31,7 @@ else
 fi
 
 # Passkeys live on jwt_auth_pro_settings since plugin 1.5.0 (PHP 8.2).
+# Email OTP lives there since 1.6.0 and stays off until enabled.
 # RP ID localhost matches Vite on http://localhost:5173. The origin list
 # replaces the default, so the WordPress port is listed too, plus
 # FIELDNOTE_ORIGIN when that is another localhost origin.
@@ -38,7 +39,7 @@ PASSKEY_ORIGIN_PHP="'http://localhost:5173' . chr(10) . 'http://localhost:8888'"
 if [[ "$ORIGIN" != "http://localhost:5173" && "$ORIGIN" != "http://localhost:8888" && "$ORIGIN" =~ ^https?://[A-Za-z0-9.:-]+$ ]]; then
   PASSKEY_ORIGIN_PHP="${PASSKEY_ORIGIN_PHP} . chr(10) . '${ORIGIN}'"
 fi
-wp eval "\$settings = get_option( 'jwt_auth_pro_settings', array() ); if ( ! is_array( \$settings ) ) { \$settings = array(); } \$settings['passkeys_enabled'] = 1; \$settings['passkey_rp_id'] = 'localhost'; \$settings['passkey_origins'] = ${PASSKEY_ORIGIN_PHP}; update_option( 'jwt_auth_pro_settings', \$settings );"
+wp eval "\$settings = get_option( 'jwt_auth_pro_settings', array() ); if ( ! is_array( \$settings ) ) { \$settings = array(); } \$settings['passkeys_enabled'] = 1; \$settings['passkey_rp_id'] = 'localhost'; \$settings['passkey_origins'] = ${PASSKEY_ORIGIN_PHP}; \$settings['email_otp_enabled'] = 1; update_option( 'jwt_auth_pro_settings', \$settings );"
 
 ensure_user() {
   local login="$1" email="$2" role="$3" pass="$4" name="$5" description="$6"
